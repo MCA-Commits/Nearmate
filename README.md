@@ -1,10 +1,10 @@
-
 # NearMate
-### Discover Nearby. Connect Instantly.
 
-**NearMate** is a centralized, location-based local service discovery and booking platform that connects customers with nearby service providers such as bike mechanics, plumbers, electricians, carpenters, painters, AC technicians and other essential service professionals.
+**Discover Nearby. Connect Instantly.**
 
-The platform helps users find reliable service providers in unfamiliar locations, check their availability, view contact details, compare services and book professionals from a single web application.
+**NearMate** is a centralized, location-based local service discovery and booking platform that connects customers with nearby service providers such as bike mechanics, plumbers, electricians, carpenters, painters, AC technicians, and other essential service professionals.
+
+The platform helps users find reliable service providers in unfamiliar locations, check their availability, view contact details, compare services, and book professionals from a single web application.
 
 ---
 
@@ -34,18 +34,20 @@ The platform helps users find reliable service providers in unfamiliar locations
 
 ## 1. Problem Statement
 
-When people visit an unfamiliar town, village or city, they often struggle to find nearby service providers when they need assistance.
+When people visit an unfamiliar town, village, or city, they often struggle to find nearby service providers when they need assistance.
 
 **For example:**
 
 - A bike breaks down, but the user does not know any nearby mechanics.
 - A water pipe leaks, but finding a plumber is difficult.
 - An electrical issue occurs, but the user cannot identify an available electrician.
-- A user needs an AC technician, carpenter or cleaning service in an unfamiliar locality.
+- A user needs an AC technician, carpenter, or cleaning service in an unfamiliar locality.
 
-People usually depend on random internet searches, asking local residents or contacting friends.
+People usually depend on random internet searches, asking local residents, or contacting friends.
 
-There is no single centralized platform that combines local service discovery, provider availability, contact information and booking facilities.
+There is no single centralized platform that combines local service discovery, provider availability, contact information, and booking facilities.
+
+---
 
 ## 2. Proposed Solution
 
@@ -61,9 +63,11 @@ NearMate provides a centralized platform where users can:
 - Track booking status.
 - Review service providers after completion.
 
-Service providers can register, manage their services, update availability and receive booking requests.
+Service providers can register, manage their services, update availability, and receive booking requests.
 
 Administrators can verify providers and manage the entire platform.
+
+---
 
 ## 3. Main Objectives
 
@@ -77,7 +81,7 @@ Administrators can verify providers and manage the entire platform.
 
 ---
 
-# 4. Five Major Modules
+## 4. Five Major Modules
 
 The application is divided into five independent modules for five team members.
 
@@ -85,7 +89,7 @@ The application is divided into five independent modules for five team members.
 
 **Responsible: Team Member 1**
 
-This module manages customer accounts, authentication and user profiles.
+This module manages customer accounts, authentication, and user profiles.
 
 **Features:**
 
@@ -118,7 +122,7 @@ This module manages customer accounts, authentication and user profiles.
 
 **Responsible: Team Member 2**
 
-This module allows local service providers, shops and individual workers to register and manage their professional profiles.
+This module allows local service providers, shops, and individual workers to register and manage their professional profiles.
 
 **Provider Registration:**
 
@@ -161,7 +165,7 @@ This module allows local service providers, shops and individual workers to regi
 - Receive approval or rejection.
 - Display verified provider status.
 
-**Expected Output:** A complete service provider dashboard where providers can manage profiles, services, pricing and availability.
+**Expected Output:** A complete service provider dashboard where providers can manage profiles, services, pricing, and availability.
 
 ---
 
@@ -175,14 +179,14 @@ This is the core module of NearMate. It helps customers discover local service p
 
 - Detect current location using GPS.
 - Manual location selection.
-- Search by city, town or village.
+- Search by city, town, or village.
 - Search using locality or PIN code.
 - Display current location on an interactive map.
 
 **Service Discovery:**
 
 - Browse service categories.
-- Search mechanics, plumbers, electricians and other professionals.
+- Search mechanics, plumbers, electricians, and other professionals.
 - Find providers near the selected location.
 - Display providers using map markers.
 - View provider details.
@@ -215,7 +219,7 @@ This is the core module of NearMate. It helps customers discover local service p
 - 10 KM
 - 20 KM
 
-**Expected Output:** An interactive location-based discovery system that displays nearby service providers with distance, availability, ratings and contact information.
+**Expected Output:** An interactive location-based discovery system that displays nearby service providers with distance, availability, ratings, and contact information.
 
 ---
 
@@ -351,30 +355,30 @@ This module gives administrators complete control over the NearMate platform.
 - Most searched services.
 - Location-wise service statistics.
 
-**Expected Output:** A centralized administration dashboard to monitor users, providers, services, bookings and platform activity.
+**Expected Output:** A centralized administration dashboard to monitor users, providers, services, bookings, and platform activity.
 
 ---
 
-# 5. Service Categories
+## 5. Service Categories
 
 The platform initially supports the following categories.
 
-| Category | Available Services |
-|---|---|
-| Vehicle Services | Bike mechanic, car mechanic, puncture repair, towing |
-| Plumbing | Pipe repair, tap repair, water tank cleaning |
-| Electrical | Wiring, fan repair, switchboard repair |
-| Home Appliances | AC, refrigerator, washing machine, TV repair |
-| Construction | Carpenter, painter, mason, welder |
-| Home Services | Cleaning, laundry, gardening, pest control |
-| Essential Services | Pharmacy, clinics, ambulance contacts |
-| Other Services | Courier, movers, internet technicians |
+| Category           | Available Services                                   |
+| :----------------- | :--------------------------------------------------- |
+| Vehicle Services   | Bike mechanic, car mechanic, puncture repair, towing |
+| Plumbing           | Pipe repair, tap repair, water tank cleaning         |
+| Electrical         | Wiring, fan repair, switchboard repair               |
+| Home Appliances    | AC, refrigerator, washing machine, TV repair         |
+| Construction       | Carpenter, painter, mason, welder                    |
+| Home Services      | Cleaning, laundry, gardening, pest control           |
+| Essential Services | Pharmacy, clinics, ambulance contacts                |
+| Other Services     | Courier, movers, internet technicians                |
 
 Administrators can add new categories whenever required.
 
 ---
 
-# 6. Unique Features
+## 6. Unique Features
 
 These features differentiate NearMate from a normal service directory.
 
@@ -431,45 +435,45 @@ Initial languages:
 
 ---
 
-# 7. Technology Stack
+## 7. Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React.js |
-| Styling | Tailwind CSS |
-| Backend | Node.js |
-| Backend Framework | Express.js |
-| Database | MongoDB |
-| Authentication | JWT |
-| API Communication | Axios / Fetch |
-| Maps | Leaflet |
-| Map Data | OpenStreetMap |
-| Geolocation | Browser Geolocation API |
-| Image Storage | Cloudinary |
-| Real-Time Communication | Socket.IO |
-| Version Control | Git and GitHub |
-| Deployment | Vercel and Node-compatible hosting |
+| Layer                   | Technology                         |
+| :---------------------- | :--------------------------------- |
+| Frontend                | React.js                           |
+| Styling                 | Tailwind CSS                       |
+| Backend                 | Node.js                            |
+| Backend Framework       | Express.js                         |
+| Database                | MongoDB                            |
+| Authentication          | JWT                                |
+| API Communication       | Axios / Fetch                      |
+| Maps                    | Leaflet                            |
+| Map Data                | OpenStreetMap                      |
+| Geolocation             | Browser Geolocation API            |
+| Image Storage           | Cloudinary                         |
+| Real-Time Communication | Socket.IO                          |
+| Version Control         | Git and GitHub                     |
+| Deployment              | Vercel and Node-compatible hosting |
 
 ---
 
-# 8. Database Architecture
+## 8. Database Architecture
 
 The application uses MongoDB collections.
 
-| Collection | Purpose |
-|---|---|
-| users | Customer, provider and admin account information |
-| providers | Provider profiles and verification details |
-| categories | Service categories |
-| services | Services offered by providers |
-| locations | Provider coordinates and service areas |
-| availability | Provider working hours and status |
-| bookings | Customer booking information |
-| reviews | Customer ratings and feedback |
-| notifications | Application notifications |
-| messages | Customer-provider messages |
-| complaints | Customer complaints and disputes |
-| adminLogs | Administrative activity records |
+| Collection    | Purpose                                       |
+| :------------ | :-------------------------------------------- |
+| users         | Customer, provider, and admin account details |
+| providers     | Provider profiles and verification details    |
+| categories    | Service categories                            |
+| services      | Services offered by providers                 |
+| locations     | Provider coordinates and service areas        |
+| availability  | Provider working hours and status             |
+| bookings      | Customer booking information                  |
+| reviews       | Customer ratings and feedback                 |
+| notifications | Application notifications                     |
+| messages      | Customer-provider messages                    |
+| complaints    | Customer complaints and disputes              |
+| adminLogs     | Administrative activity records               |
 
 ### Important Relationships
 
@@ -483,7 +487,7 @@ The application uses MongoDB collections.
 
 ---
 
-# 9. Application Workflow
+## 9. Application Workflow
 
 ### Customer Workflow
 
@@ -524,38 +528,38 @@ The application uses MongoDB collections.
 
 ---
 
-# 10. Project Development Phases
+## 10. Project Development Phases
 
-| Phase | Development Work |
-|---|---|
-| Phase 1 | Project setup, database design and authentication |
-| Phase 2 | Provider registration and service management |
-| Phase 3 | GPS, maps and nearby service discovery |
-| Phase 4 | Booking and communication system |
-| Phase 5 | Admin dashboard and platform management |
-| Phase 6 | Module integration and testing |
-| Phase 7 | Deployment and documentation |
+| Phase   | Development Work                                   |
+| :------ | :------------------------------------------------- |
+| Phase 1 | Project setup, database design, and authentication |
+| Phase 2 | Provider registration and service management       |
+| Phase 3 | GPS, maps, and nearby service discovery            |
+| Phase 4 | Booking and communication system                   |
+| Phase 5 | Admin dashboard and platform management            |
+| Phase 6 | Module integration and testing                     |
+| Phase 7 | Deployment and documentation                       |
 
 ---
 
-# 11. Team Member Allocation
+## 11. Team Member Allocation
 
-| Team Member | Module | Responsibility |
-|---|---|---|
-| Member 1 | Authentication & Customer Management | Login, registration, profiles |
-| Member 2 | Service Provider Management | Provider profiles, services, availability |
-| Member 3 | Location-Based Discovery | GPS, maps, search, filters |
-| Member 4 | Booking & Communication | Bookings, notifications, messaging |
-| Member 5 | Admin Dashboard | Verification, user management, reports |
+| Team Member | Module                               | Responsibility                            |
+| :---------- | :----------------------------------- | :---------------------------------------- |
+| Member 1    | Authentication & Customer Management | Login, registration, profiles             |
+| Member 2    | Service Provider Management          | Provider profiles, services, availability |
+| Member 3    | Location-Based Discovery             | GPS, maps, search, filters                |
+| Member 4    | Booking & Communication              | Bookings, notifications, messaging        |
+| Member 5    | Admin Dashboard                      | Verification, user management, reports    |
 
 All five members should work using a shared GitHub repository and common API specifications.
 
 ---
 
-# 12. Future Enhancements
+## 12. Future Enhancements
 
 - AI-powered service provider recommendations.
-- Smart provider matching based on distance, ratings and availability.
+- Smart provider matching based on distance, ratings, and availability.
 - Voice-based service search.
 - Online payments and invoices.
 - Live provider location tracking after acceptance.
@@ -567,34 +571,32 @@ All five members should work using a shared GitHub repository and common API spe
 
 ---
 
-# 13. Expected Outcome
+## 13. Expected Outcome
 
-NearMate aims to simplify the process of finding local service professionals by bringing customers, local shops and individual service workers into one centralized digital platform.
+NearMate aims to simplify the process of finding local service professionals by bringing customers, local shops, and individual service workers into one centralized digital platform.
 
-It reduces the difficulty of finding reliable services in unfamiliar locations and provides a structured way to discover, contact, compare and book nearby professionals.
+It reduces the difficulty of finding reliable services in unfamiliar locations and provides a structured way to discover, contact, compare, and book nearby professionals.
 
 **NearMate – Discover Nearby. Connect Instantly.**
 
 ---
 
-# 14. Project Information
+## 14. Project Information
 
-| Property | Details |
-|---|---|
-| Project Name | NearMate |
-| Project Type | Full-Stack Web Application |
-| Domain | Local Services Marketplace / Location-Based Services |
-| Architecture | Client-Server Architecture |
-| Frontend | React.js |
-| Backend | Node.js and Express.js |
-| Database | MongoDB |
-| Team Size | 5 Members |
-| Primary Users | Customers, Service Providers and Administrators |
+| Property      | Details                                              |
+| :------------ | :--------------------------------------------------- |
+| Project Name  | NearMate                                             |
+| Project Type  | Full-Stack Web Application                           |
+| Domain        | Local Services Marketplace / Location-Based Services |
+| Architecture  | Client-Server Architecture                           |
+| Frontend      | React.js                                             |
+| Backend       | Node.js and Express.js                               |
+| Database      | MongoDB                                              |
+| Team Size     | 5 Members                                            |
+| Primary Users | Customers, Service Providers, and Administrators     |
 
 ---
 
 <p align="center">
   <strong>NearMate – Discover Nearby. Connect Instantly.</strong>
 </p>
-#   N e a r m a t e  
- 
