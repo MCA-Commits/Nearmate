@@ -13,6 +13,7 @@ export const PASSWORD_POLICY = {
 
 export const AUTH_MESSAGES = {
   REGISTER_SUCCESS: 'Registration successful',
+  PROVIDER_REGISTER_SUCCESS: 'Provider registration successful',
   LOGIN_SUCCESS: 'Login successful',
   LOGOUT_SUCCESS: 'Logout successful',
   PROFILE_FETCHED: 'Authenticated user retrieved',

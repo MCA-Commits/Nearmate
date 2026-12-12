@@ -116,12 +116,20 @@ function Register() {
       subtitle="Join NearMate to discover and book trusted local services."
       maxWidth="max-w-lg"
       footer={
-        <p>
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
-            Sign In
-          </Link>
-        </p>
+        <div className="space-y-1.5">
+          <p>
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+              Sign In
+            </Link>
+          </p>
+          <p>
+            Are you a service professional?{' '}
+            <Link to="/register/provider" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+              Register as a Provider
+            </Link>
+          </p>
+        </div>
       }
     >
       <AuthFormHeader badge="Customer Registration" status={status} />

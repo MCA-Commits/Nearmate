@@ -1,8 +1,11 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import Button from '../../components/common/Button.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import RegisterProvider from './pages/RegisterProvider.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import CustomerDashboard from './customer/pages/CustomerDashboard.jsx';
@@ -12,10 +15,50 @@ import AccountSettings from './customer/pages/AccountSettings.jsx';
 import ChangePassword from './customer/pages/ChangePassword.jsx';
 import CustomerAddresses from './customer/pages/CustomerAddresses.jsx';
 import CustomerBookings from './customer/pages/CustomerBookings.jsx';
+import ProviderWorkspace from '../provider/ProviderWorkspace.jsx';
+import { PROVIDER_PAGES } from '../provider/constants/providerConstants.js';
+
+function ProviderRouteShell({ initialPage }) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  return (
+    <ProviderWorkspace
+      key={initialPage}
+      initialPage={initialPage}
+      navbarRightContent={
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary-light text-primary">
+            {user?.email || 'Provider'}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleLogout}
+            loading={isLoggingOut}
+          >
+            Sign Out
+          </Button>
+        </div>
+      }
+    />
+  );
+}
 
 /**
- * Module-owned routing component for NearMate Authentication & Customer Management (Module 1).
- * Wraps routes in AuthProvider and protects /customer/* routes with ProtectedRoute.
+ * Module-owned routing component for NearMate (Module 1 + Module 2).
+ * Wraps routes in AuthProvider and enforces role-based ProtectedRoute guards.
  */
 function AuthModule() {
   return (
@@ -23,8 +66,11 @@ function AuthModule() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/provider" element={<RegisterProvider />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+
+        {/* Customer routes */}
         <Route
           path="/customer/dashboard"
           element={
@@ -81,6 +127,65 @@ function AuthModule() {
             </ProtectedRoute>
           }
         />
+
+        {/* Service Provider routes (Module 2) */}
+        <Route
+          path="/provider/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.DASHBOARD} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/profile"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.PROFILE} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/services"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.SERVICES} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/services/add"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.ADD_SERVICE} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/services/edit/:serviceId"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.EDIT_SERVICE} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/availability"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.AVAILABILITY} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/verification"
+          element={
+            <ProtectedRoute allowedRoles={['provider']}>
+              <ProviderRouteShell initialPage={PROVIDER_PAGES.VERIFICATION} />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </AuthProvider>

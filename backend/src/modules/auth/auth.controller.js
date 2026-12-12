@@ -8,6 +8,16 @@ export const register = asyncHandler(async (req, res) => {
   return ApiResponse.success(res, 201, AUTH_MESSAGES.REGISTER_SUCCESS, result);
 });
 
+export const registerProvider = asyncHandler(async (req, res) => {
+  const result = await authService.registerProviderAccount(req.body);
+  return ApiResponse.success(
+    res,
+    201,
+    AUTH_MESSAGES.PROVIDER_REGISTER_SUCCESS,
+    result
+  );
+});
+
 export const login = asyncHandler(async (req, res) => {
   const result = await authService.loginCustomer(req.body);
   return ApiResponse.success(res, 200, AUTH_MESSAGES.LOGIN_SUCCESS, result);

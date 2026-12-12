@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import User from '../../models/User.js';
 import { getEnv } from '../../config/env.js';
 import {
@@ -10,6 +12,14 @@ import {
 import { AUTH_MESSAGES, USER_ROLES } from './auth.constants.js';
 import { sendPasswordResetEmail } from './auth.email.js';
 import { normalizeMobile } from './auth.validation.js';
+
+const require = createRequire(import.meta.url);
+const {
+  createProviderModel,
+  createAvailabilityModel,
+  createProviderService,
+  toPublicProviderDTO,
+} = require('../provider/index.js');
 
 function createHttpError(statusCode, message) {
   const error = new Error(message);
@@ -67,6 +77,90 @@ export async function registerCustomer({
       refreshToken,
     },
   };
+}
+
+/**
+ * Registers a new service provider user (role: 'provider') and creates their linked Provider profile.
+ * Rolls back the User record if Provider profile creation fails.
+ */
+export async function registerProviderAccount({
+  firstName,
+  lastName,
+  email,
+  mobile,
+  password,
+  providerType,
+  businessName = '',
+  address,
+  city,
+  pinCode,
+  whatsappNumber = '',
+  businessDescription = '',
+  yearsOfExperience = 0,
+}) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const normalizedMobile = normalizeMobile(mobile);
+
+  const existingUser = await User.findOne({
+    $or: [{ email: normalizedEmail }, { mobile: normalizedMobile }],
+  });
+
+  if (existingUser) {
+    if (existingUser.email === normalizedEmail) {
+      throw createHttpError(409, 'An account with this email already exists.');
+    }
+    throw createHttpError(409, 'An account with this mobile number already exists.');
+  }
+
+  const { BCRYPT_SALT_ROUNDS } = getEnv();
+  const hashedPassword = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+
+  const user = new User({
+    firstName: String(firstName).trim(),
+    lastName: String(lastName).trim(),
+    email: normalizedEmail,
+    mobile: normalizedMobile,
+    password: hashedPassword,
+    role: USER_ROLES.PROVIDER,
+  });
+
+  const accessToken = generateAccessToken({ userId: user._id, role: user.role });
+  const refreshToken = generateRefreshToken({ userId: user._id });
+  user.refreshTokenHash = hashToken(refreshToken);
+
+  await user.save();
+
+  try {
+    const ProviderModel = createProviderModel(mongoose);
+    const AvailabilityModel = createAvailabilityModel(mongoose);
+    const providerService = createProviderService({ ProviderModel, AvailabilityModel });
+
+    const createdProvider = await providerService.createProviderProfile(user._id, {
+      providerType,
+      businessName: String(businessName || '').trim(),
+      ownerName: `${String(firstName).trim()} ${String(lastName).trim()}`.trim(),
+      contactNumber: normalizedMobile,
+      whatsappNumber: whatsappNumber ? normalizeMobile(whatsappNumber) : '',
+      email: normalizedEmail,
+      address: String(address).trim(),
+      city: String(city).trim(),
+      pinCode: String(pinCode).trim(),
+      businessDescription: String(businessDescription || '').trim(),
+      yearsOfExperience: Number(yearsOfExperience) || 0,
+    });
+
+    return {
+      user: user.toSafeObject(),
+      provider: toPublicProviderDTO(createdProvider),
+      tokens: {
+        accessToken,
+        refreshToken,
+      },
+    };
+  } catch (err) {
+    await User.deleteOne({ _id: user._id });
+    throw err;
+  }
 }
 
 /**
@@ -219,6 +313,7 @@ export async function changeCustomerPassword(
 
 export default {
   registerCustomer,
+  registerProviderAccount,
   loginCustomer,
   logoutCustomer,
   requestPasswordReset,
