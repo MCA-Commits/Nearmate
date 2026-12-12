@@ -1,0 +1,158 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import AuthLayout from '../../../components/layouts/AuthLayout.jsx';
+import Input from '../../../components/common/Input.jsx';
+import Button from '../../../components/common/Button.jsx';
+import AuthFormHeader from '../components/AuthFormHeader.jsx';
+import SocialLoginPlaceholder from '../components/SocialLoginPlaceholder.jsx';
+import authService from '../services/authService.js';
+import { validateEmail, validatePassword } from '../utils/validation.js';
+
+/**
+ * NearMate Customer Login Page (Module 1).
+ */
+function Login() {
+  const [formValues, setFormValues] = useState({
+    email: '',
+    password: '',
+    rememberMe: false,
+  });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (field) => (event) => {
+    const value = field === 'rememberMe' ? event.target.checked : event.target.value;
+    setFormValues((prev) => ({ ...prev, [field]: value }));
+
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+    if (status) {
+      setStatus(null);
+    }
+  };
+
+  const validateForm = () => {
+    const nextErrors = {
+      email: validateEmail(formValues.email),
+      password: validatePassword(formValues.password, { requiredOnly: true }),
+    };
+    setErrors(nextErrors);
+    return !nextErrors.email && !nextErrors.password;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setStatus(null);
+
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await authService.login({
+        email: formValues.email.trim(),
+        password: formValues.password,
+        rememberMe: formValues.rememberMe,
+      });
+    } catch (err) {
+      setStatus({
+        type: err?.isBackendPending ? 'warning' : 'error',
+        title: err?.isBackendPending ? 'Backend Integration Pending' : 'Unable to Sign In',
+        message: err?.message || 'An unexpected error occurred while signing in.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      title="Welcome Back!"
+      subtitle="Sign in to discover nearby services."
+      footer={
+        <p>
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+            Create an Account
+          </Link>
+        </p>
+      }
+    >
+      <AuthFormHeader badge="Customer Sign In" status={status} />
+
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+        <Input
+          id="login-email"
+          name="email"
+          type="email"
+          label="Email Address"
+          placeholder="you@example.com"
+          autoComplete="email"
+          value={formValues.email}
+          onChange={handleChange('email')}
+          error={errors.email}
+          disabled={isSubmitting}
+          required
+        />
+
+        <Input
+          id="login-password"
+          name="password"
+          type="password"
+          label="Password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          value={formValues.password}
+          onChange={handleChange('password')}
+          error={errors.password}
+          disabled={isSubmitting}
+          required
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label
+            htmlFor="login-remember-me"
+            className="inline-flex items-center gap-2 text-sm text-text-secondary cursor-pointer select-none"
+          >
+            <input
+              id="login-remember-me"
+              name="rememberMe"
+              type="checkbox"
+              checked={formValues.rememberMe}
+              onChange={handleChange('rememberMe')}
+              disabled={isSubmitting}
+              className="w-4 h-4 rounded border-border text-primary focus:ring-primary/30"
+            />
+            <span>Remember me</span>
+          </label>
+
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-primary hover:underline nm-focus-ring rounded"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        <div className="pt-2">
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isSubmitting}
+          >
+            {isSubmitting ? 'Signing In...' : 'Sign In'}
+          </Button>
+        </div>
+      </form>
+
+      <SocialLoginPlaceholder actionLabel="Sign in with Google" />
+    </AuthLayout>
+  );
+}
+
+export default Login;

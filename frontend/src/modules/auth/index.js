@@ -1,0 +1,9 @@
+export { default as AuthModule } from './AuthModule.jsx';
+export { default as Login } from './pages/Login.jsx';
+export { default as Register } from './pages/Register.jsx';
+export { default as ForgotPassword } from './pages/ForgotPassword.jsx';
+export { default as ResetPassword } from './pages/ResetPassword.jsx';
+export { default as AuthFormHeader } from './components/AuthFormHeader.jsx';
+export { default as PasswordStrength } from './components/PasswordStrength.jsx';
+export { default as SocialLoginPlaceholder } from './components/SocialLoginPlaceholder.jsx';
+export { default as authService } from './services/authService.js';

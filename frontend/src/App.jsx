@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Button from './components/common/Button.jsx';
 import Input from './components/common/Input.jsx';
 import Card from './components/common/Card.jsx';
@@ -7,6 +8,7 @@ import Modal from './components/common/Modal.jsx';
 import DashboardLayout from './components/layouts/DashboardLayout.jsx';
 import AuthLayout from './components/layouts/AuthLayout.jsx';
 import theme from './styles/theme.js';
+import { AuthModule } from './modules/auth';
 
 const DEMO_NAV_LINKS = [
   { id: 'overview', label: 'Design System', href: '#overview', active: true },
@@ -22,10 +24,9 @@ const DEMO_SIDEBAR_ITEMS = [
 ];
 
 /**
- * Default entry view demonstrating the centralized NearMate Design System.
- * Individual modules should replace or mount their routed pages inside DashboardLayout / AuthLayout.
+ * Preserved NearMate Design System Preview (accessible at /design-system).
  */
-function App() {
+function DesignSystemPreview() {
   const [viewMode, setViewMode] = useState('dashboard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -192,6 +193,21 @@ function App() {
         </p>
       </Modal>
     </DashboardLayout>
+  );
+}
+
+/**
+ * Root application router.
+ * Uses a single BrowserRouter and mounts AuthModule alongside the preserved Design System Preview.
+ */
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/design-system" element={<DesignSystemPreview />} />
+        <Route path="/*" element={<AuthModule />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
