@@ -1,9 +1,8 @@
-import ApiResponse from '../utils/ApiResponse.js';
 import { getEnv } from '../config/env.js';
 
 /**
  * Centralized Express error handling middleware.
- * Returns a consistent { success: false, message, data: null } payload
+ * Returns a consistent { success: false, message, errors } payload
  * without exposing stack traces in production or leaking credentials.
  */
 function errorMiddleware(err, _req, res, _next) {
@@ -11,6 +10,7 @@ function errorMiddleware(err, _req, res, _next) {
 
   let statusCode = err?.statusCode || err?.status || 500;
   let message = err?.message || 'Internal server error.';
+  const errors = Array.isArray(err?.errors) ? err.errors : [];
 
   // Malformed JSON body parser error
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -28,7 +28,22 @@ function errorMiddleware(err, _req, res, _next) {
     message = 'Invalid resource identifier format.';
   } else if (err?.code === 11000) {
     statusCode = 409;
-    message = 'Duplicate value violates a unique constraint.';
+    const duplicateFields = Object.keys(err.keyPattern || err.keyValue || {});
+    if (duplicateFields.includes('email')) {
+      message = 'An account with this email already exists.';
+    } else if (duplicateFields.includes('mobile')) {
+      message = 'An account with this mobile number already exists.';
+    } else {
+      message = 'Duplicate value violates a unique constraint.';
+    }
+  } else if (
+    err?.name === 'JsonWebTokenError' ||
+    err?.name === 'TokenExpiredError'
+  ) {
+    statusCode = 401;
+    message = err.name === 'TokenExpiredError'
+      ? 'Token has expired.'
+      : 'Invalid authentication token.';
   } else if (
     err?.name === 'MongooseServerSelectionError' ||
     err?.name === 'MongoNetworkError'
@@ -43,7 +58,11 @@ function errorMiddleware(err, _req, res, _next) {
     console.error(`[error] ${statusCode} - ${err?.name || 'Error'}: ${message}`);
   }
 
-  return ApiResponse.error(res, statusCode, message, null);
+  return res.status(statusCode).json({
+    success: false,
+    message,
+    errors,
+  });
 }
 
 export default errorMiddleware;

@@ -14,6 +14,11 @@ const REQUIRED_ENV_VARS = [
   'MONGODB_URI',
   'DB_NAME',
   'CLIENT_URL',
+  'JWT_ACCESS_SECRET',
+  'JWT_REFRESH_SECRET',
+  'JWT_ACCESS_EXPIRES_IN',
+  'JWT_REFRESH_EXPIRES_IN',
+  'BCRYPT_SALT_ROUNDS',
 ];
 
 /**
@@ -37,6 +42,13 @@ export function validateEnv() {
     throw new Error('Invalid environment variable: PORT must be a valid TCP port (1-65535).');
   }
 
+  const parsedSaltRounds = Number(process.env.BCRYPT_SALT_ROUNDS);
+  if (!Number.isInteger(parsedSaltRounds) || parsedSaltRounds < 10 || parsedSaltRounds > 15) {
+    throw new Error(
+      'Invalid environment variable: BCRYPT_SALT_ROUNDS must be an integer between 10 and 15.'
+    );
+  }
+
   return getEnv();
 }
 
@@ -50,6 +62,11 @@ export function getEnv() {
     MONGODB_URI: (process.env.MONGODB_URI || '').trim(),
     DB_NAME: (process.env.DB_NAME || '').trim(),
     CLIENT_URL: (process.env.CLIENT_URL || '').trim(),
+    JWT_ACCESS_SECRET: (process.env.JWT_ACCESS_SECRET || '').trim(),
+    JWT_REFRESH_SECRET: (process.env.JWT_REFRESH_SECRET || '').trim(),
+    JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),
+    JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d').trim(),
+    BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
   };
 }
 

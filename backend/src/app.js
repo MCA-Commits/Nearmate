@@ -7,6 +7,7 @@ import { getDatabaseStatus } from './config/database.js';
 import ApiResponse from './utils/ApiResponse.js';
 import notFoundMiddleware from './middleware/notFoundMiddleware.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
+import authRoutes from './modules/auth/auth.routes.js';
 
 const app = express();
 
@@ -70,6 +71,9 @@ app.get('/api/v1/health', (_req, res) => {
     database: 'connected',
   });
 });
+
+// Module 1: Authentication routes
+app.use('/api/v1/auth', authRoutes);
 
 // Undefined route & centralized error handling
 app.use(notFoundMiddleware);

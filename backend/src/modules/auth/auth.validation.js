@@ -1,0 +1,106 @@
+import { body, validationResult } from 'express-validator';
+import { INDIAN_MOBILE_REGEX, PASSWORD_POLICY } from './auth.constants.js';
+
+export function normalizeMobile(value = '') {
+  return String(value).replace(/[\s-]/g, '').trim();
+}
+
+export const registerValidation = [
+  body('firstName')
+    .trim()
+    .notEmpty()
+    .withMessage('First name is required.')
+    .isLength({ min: 1, max: 50 })
+    .withMessage('First name must be between 1 and 50 characters.'),
+
+  body('lastName')
+    .trim()
+    .notEmpty()
+    .withMessage('Last name is required.')
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Last name must be between 1 and 50 characters.'),
+
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email address is required.')
+    .isEmail()
+    .withMessage('Please provide a valid email address.')
+    .normalizeEmail({ gmail_remove_dots: false }),
+
+  body('mobile')
+    .customSanitizer((value) => normalizeMobile(value))
+    .notEmpty()
+    .withMessage('Mobile number is required.')
+    .matches(INDIAN_MOBILE_REGEX)
+    .withMessage('Please provide a valid 10-digit Indian mobile number starting with 6-9.'),
+
+  body('password')
+    .notEmpty()
+    .withMessage('Password is required.')
+    .isString()
+    .withMessage('Password must be a string.')
+    .isLength({ min: PASSWORD_POLICY.MIN_LENGTH })
+    .withMessage(`Password must be at least ${PASSWORD_POLICY.MIN_LENGTH} characters long.`)
+    .custom((value) => {
+      if (Buffer.byteLength(value, 'utf8') > PASSWORD_POLICY.MAX_UTF8_BYTES) {
+        throw new Error(`Password must not exceed ${PASSWORD_POLICY.MAX_UTF8_BYTES} UTF-8 bytes.`);
+      }
+      if (!/[A-Z]/.test(value)) {
+        throw new Error('Password must contain at least one uppercase letter.');
+      }
+      if (!/[a-z]/.test(value)) {
+        throw new Error('Password must contain at least one lowercase letter.');
+      }
+      if (!/\d/.test(value)) {
+        throw new Error('Password must contain at least one number.');
+      }
+      if (!/[^A-Za-z0-9]/.test(value)) {
+        throw new Error('Password must contain at least one special character.');
+      }
+      return true;
+    }),
+
+  body('confirmPassword')
+    .notEmpty()
+    .withMessage('Confirm password is required.')
+    .custom((value, { req }) => {
+      if (value !== req.body.password) {
+        throw new Error('Confirm password must match password.');
+      }
+      return true;
+    }),
+];
+
+export const loginValidation = [
+  body('identifier')
+    .trim()
+    .notEmpty()
+    .withMessage('Email or mobile number is required.'),
+
+  body('password')
+    .notEmpty()
+    .withMessage('Password is required.')
+    .isString()
+    .withMessage('Password must be a string.'),
+];
+
+/**
+ * Collects express-validator errors without echoing sensitive field values.
+ */
+export function handleValidationErrors(req, _res, next) {
+  const result = validationResult(req);
+  if (result.isEmpty()) {
+    return next();
+  }
+
+  const formattedErrors = result.array().map((err) => ({
+    field: err.path,
+    message: err.msg,
+  }));
+
+  const validationError = new Error(formattedErrors[0]?.message || 'Validation failed.');
+  validationError.statusCode = 400;
+  validationError.errors = formattedErrors;
+  return next(validationError);
+}
