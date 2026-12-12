@@ -1,3 +1,4 @@
+/* global FormData */
 import axios from 'axios';
 
 const DEFAULT_API_BASE_URL = 'http://localhost:5000/api/v1';
@@ -62,6 +63,9 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.headers) {
+      delete config.headers['Content-Type'];
+    }
     if (inMemoryAccessToken) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${inMemoryAccessToken}`;

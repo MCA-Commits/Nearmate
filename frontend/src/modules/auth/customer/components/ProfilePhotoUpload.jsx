@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '../../../../components/common/Button.jsx';
+import Modal from '../../../../components/common/Modal.jsx';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
@@ -20,19 +21,25 @@ function isSupportedImageFile(file) {
 }
 
 /**
- * Browser-side Profile Photo selector with format/size validation and circular preview.
- * Uses URL.createObjectURL for temporary preview only (never uploads or stores base64).
+ * Profile Photo Upload & Removal component connected to backend photo APIs.
+ * Validates format/size on the client, shows loading states, and confirms deletion.
  */
 function ProfilePhotoUpload({
   currentPhotoUrl = '',
   fullName = '',
-  onPhotoSelect,
-  onPhotoRemove,
+  onUpload,
+  onRemove,
+  loading = false,
   disabled = false,
 }) {
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(null);
+  const [tempPreviewUrl, setTempPreviewUrl] = useState('');
   const [error, setError] = useState('');
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  const isBusy = loading || disabled;
+  const displayedPhotoUrl = tempPreviewUrl || currentPhotoUrl;
 
   useEffect(() => {
     return () => {
@@ -43,16 +50,25 @@ function ProfilePhotoUpload({
     };
   }, []);
 
+  const clearTempPreview = () => {
+    if (objectUrlRef.current) {
+      window.URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    setTempPreviewUrl('');
+  };
+
   const handleTriggerSelect = () => {
+    if (isBusy) return;
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return;
+    if (!file || isBusy) return;
 
     if (!isSupportedImageFile(file)) {
       setError('Unsupported file format. Please choose a JPG, JPEG, PNG, or WEBP image.');
@@ -65,27 +81,34 @@ function ProfilePhotoUpload({
     }
 
     setError('');
-
-    if (objectUrlRef.current) {
-      window.URL.revokeObjectURL(objectUrlRef.current);
-    }
+    clearTempPreview();
 
     const previewUrl = window.URL.createObjectURL(file);
     objectUrlRef.current = previewUrl;
+    setTempPreviewUrl(previewUrl);
 
-    if (onPhotoSelect) {
-      onPhotoSelect({ file, previewUrl });
+    if (onUpload) {
+      try {
+        await onUpload(file);
+      } catch (err) {
+        setError(err?.message || 'Unable to upload profile photo.');
+      } finally {
+        clearTempPreview();
+      }
     }
   };
 
-  const handleRemove = () => {
+  const handleConfirmRemove = async () => {
+    setIsConfirmOpen(false);
     setError('');
-    if (objectUrlRef.current) {
-      window.URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-    if (onPhotoRemove) {
-      onPhotoRemove();
+    clearTempPreview();
+
+    if (onRemove) {
+      try {
+        await onRemove();
+      } catch (err) {
+        setError(err?.message || 'Unable to remove profile photo.');
+      }
     }
   };
 
@@ -93,10 +116,10 @@ function ProfilePhotoUpload({
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
         <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-border bg-primary-light flex items-center justify-center shrink-0">
-          {currentPhotoUrl ? (
+          {displayedPhotoUrl ? (
             <img
-              src={currentPhotoUrl}
-              alt={`${fullName || 'Customer'} preview`}
+              src={displayedPhotoUrl}
+              alt={`${fullName || 'Customer'} profile`}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -113,9 +136,14 @@ function ProfilePhotoUpload({
               variant="outline"
               size="sm"
               onClick={handleTriggerSelect}
-              disabled={disabled}
+              loading={loading}
+              disabled={isBusy}
             >
-              {currentPhotoUrl ? 'Change Photo' : 'Select Photo'}
+              {loading
+                ? 'Processing...'
+                : currentPhotoUrl
+                  ? 'Change Photo'
+                  : 'Select Photo'}
             </Button>
 
             {currentPhotoUrl && (
@@ -123,8 +151,8 @@ function ProfilePhotoUpload({
                 type="button"
                 variant="danger"
                 size="sm"
-                onClick={handleRemove}
-                disabled={disabled}
+                onClick={() => setIsConfirmOpen(true)}
+                disabled={isBusy}
               >
                 Remove Photo
               </Button>
@@ -132,7 +160,7 @@ function ProfilePhotoUpload({
           </div>
 
           <p className="text-xs text-text-secondary">
-            Accepted formats: JPG, JPEG, PNG, WEBP. Maximum file size: 5 MB. Browser-side preview only.
+            Accepted formats: JPG, JPEG, PNG, WEBP. Maximum file size: 5 MB.
           </p>
         </div>
       </div>
@@ -144,7 +172,7 @@ function ProfilePhotoUpload({
         onChange={handleFileChange}
         className="sr-only"
         aria-label="Upload profile photograph"
-        disabled={disabled}
+        disabled={isBusy}
       />
 
       {error && (
@@ -152,6 +180,28 @@ function ProfilePhotoUpload({
           {error}
         </p>
       )}
+
+      <Modal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        title="Remove Profile Photo"
+        description="Are you sure you want to delete your current profile photo?"
+        size="sm"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setIsConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={handleConfirmRemove} loading={loading}>
+              Remove Photo
+            </Button>
+          </>
+        }
+      >
+        <p className="text-text-secondary">
+          Your profile will revert to displaying your initials until you upload a new photo.
+        </p>
+      </Modal>
     </div>
   );
 }

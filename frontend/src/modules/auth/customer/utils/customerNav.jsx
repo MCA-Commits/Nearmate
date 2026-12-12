@@ -25,13 +25,13 @@ export function getCustomerNavLinks(activeId, navigate) {
       },
     },
     {
-      id: 'auth-preview',
-      label: 'Sign In',
-      href: '/login',
-      active: false,
+      id: 'settings',
+      label: 'Account Settings',
+      href: '/customer/settings',
+      active: activeId === 'settings' || activeId === 'change-password',
       onClick: (event) => {
         event.preventDefault();
-        navigate('/login');
+        navigate('/customer/settings');
       },
     },
   ];
@@ -81,10 +81,12 @@ export function getCustomerSidebarItems(activeId, navigate, onFutureFeatureClick
     {
       id: 'account-settings',
       label: 'Account Settings',
-      href: '#account-settings',
-      active: false,
-      badge: 'Soon',
-      onClick: handleFuture('Account Settings'),
+      href: '/customer/settings',
+      active: activeId === 'settings' || activeId === 'change-password',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/settings');
+      },
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />

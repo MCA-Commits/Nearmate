@@ -12,9 +12,13 @@ export { default as authService } from './services/authService.js';
 
 export { default as CustomerProfile } from './customer/pages/CustomerProfile.jsx';
 export { default as EditCustomerProfile } from './customer/pages/EditCustomerProfile.jsx';
+export { default as AccountSettings } from './customer/pages/AccountSettings.jsx';
+export { default as ChangePassword } from './customer/pages/ChangePassword.jsx';
 export { default as ProfileHeader } from './customer/components/ProfileHeader.jsx';
 export { default as ProfilePhotoUpload } from './customer/components/ProfilePhotoUpload.jsx';
 export { default as ProfileInformation } from './customer/components/ProfileInformation.jsx';
 export { default as ContactInformation } from './customer/components/ContactInformation.jsx';
 export { default as ProfileCompletion } from './customer/components/ProfileCompletion.jsx';
+export { default as AccountSecurity } from './customer/components/AccountSecurity.jsx';
+export { default as PasswordChangeForm } from './customer/components/PasswordChangeForm.jsx';
 export { default as customerProfileService } from './customer/services/customerProfileService.js';

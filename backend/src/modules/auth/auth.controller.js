@@ -43,3 +43,13 @@ export const resetPassword = asyncHandler(async (req, res) => {
     null
   );
 });
+
+export const changePassword = asyncHandler(async (req, res) => {
+  await authService.changeCustomerPassword(req.user.id, req.body);
+  return ApiResponse.success(
+    res,
+    200,
+    AUTH_MESSAGES.CHANGE_PASSWORD_SUCCESS,
+    null
+  );
+});

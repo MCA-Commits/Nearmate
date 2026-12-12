@@ -188,10 +188,40 @@ export async function resetPasswordWithToken({ token, newPassword }) {
   }
 }
 
+/**
+ * Changes the authenticated user's password after verifying their current password,
+ * hashes the new password with bcrypt, and clears refreshTokenHash.
+ */
+export async function changeCustomerPassword(
+  userId,
+  { currentPassword, newPassword }
+) {
+  const user = await User.findById(userId).select('+password');
+  if (!user || !user.isActive) {
+    throw createHttpError(401, 'Account is inactive or no longer exists.');
+  }
+
+  const isCurrentValid = await bcrypt.compare(currentPassword, user.password);
+  if (!isCurrentValid) {
+    throw createHttpError(400, AUTH_MESSAGES.INCORRECT_CURRENT_PASSWORD);
+  }
+
+  const isSameAsCurrent = await bcrypt.compare(newPassword, user.password);
+  if (isSameAsCurrent) {
+    throw createHttpError(400, AUTH_MESSAGES.SAME_PASSWORD_ERROR);
+  }
+
+  const { BCRYPT_SALT_ROUNDS } = getEnv();
+  user.password = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+  user.refreshTokenHash = null;
+  await user.save();
+}
+
 export default {
   registerCustomer,
   loginCustomer,
   logoutCustomer,
   requestPasswordReset,
   resetPasswordWithToken,
+  changeCustomerPassword,
 };

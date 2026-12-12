@@ -23,7 +23,15 @@ function Login() {
     rememberMe: false,
   });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState(null);
+  const [status, setStatus] = useState(() =>
+    location.state?.passwordChangedMessage
+      ? {
+          type: 'success',
+          title: 'Password Updated',
+          message: location.state.passwordChangedMessage,
+        }
+      : null
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (field) => (event) => {

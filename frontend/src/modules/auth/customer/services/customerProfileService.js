@@ -1,97 +1,99 @@
-/**
- * Customer Profile Service (Frontend Preview Mode until Prompt 08).
- */
+/* global FormData */
+import apiClient from '../../../../services/apiClient.js';
 
-/**
- * Sample customer profile data used strictly for frontend preview mode
- * until the NearMate backend API and JWT authentication are connected.
- */
-export const SAMPLE_CUSTOMER_PROFILE = {
-  fullName: 'Arjun Kumar',
-  email: 'arjun.kumar@example.com',
-  mobile: '9876543210',
-  alternateMobile: '',
-  role: 'Customer',
-  createdAt: '2026-11-15',
-  photoUrl: '',
-};
+function normalizeProfile(rawProfile) {
+  if (!rawProfile) {
+    return null;
+  }
 
-let inMemoryPreviewProfile = { ...SAMPLE_CUSTOMER_PROFILE };
+  const firstName = rawProfile.firstName || '';
+  const lastName = rawProfile.lastName || '';
+  const fullName = rawProfile.fullName || `${firstName} ${lastName}`.trim();
+  const formattedCreatedAt = rawProfile.createdAt
+    ? new Date(rawProfile.createdAt).toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    : '';
 
-function createApiNotConfiguredError(actionLabel) {
-  const error = new Error(
-    `Backend API is not connected yet. "${actionLabel}" will persist to the server once the NearMate backend is integrated.`
-  );
-  error.code = 'API_NOT_CONFIGURED';
-  error.isBackendPending = true;
-  return error;
-}
-
-/**
- * Returns the current temporary in-memory preview profile.
- */
-export function getPreviewProfile() {
-  return { ...inMemoryPreviewProfile };
-}
-
-/**
- * Updates the temporary in-memory preview profile (frontend session only, not persisted).
- */
-export function updatePreviewProfile(updates) {
-  inMemoryPreviewProfile = {
-    ...inMemoryPreviewProfile,
-    ...updates,
+  return {
+    id: rawProfile.id || '',
+    firstName,
+    lastName,
+    fullName,
+    email: rawProfile.email || '',
+    mobile: rawProfile.mobile || '',
+    alternateMobile: rawProfile.alternateMobile || '',
+    profilePhoto: rawProfile.profilePhoto || null,
+    photoUrl: rawProfile.profilePhoto?.url || '',
+    role: rawProfile.role || 'customer',
+    createdAt: formattedCreatedAt,
+    updatedAt: rawProfile.updatedAt || '',
   };
-  return getPreviewProfile();
 }
 
 /**
- * Resets the temporary in-memory preview profile back to initial sample data.
+ * Fetch the authenticated customer's profile from GET /customers/me.
  */
-export function resetPreviewProfile() {
-  inMemoryPreviewProfile = { ...SAMPLE_CUSTOMER_PROFILE };
-  return getPreviewProfile();
+export async function getProfile() {
+  const response = await apiClient.get('/customers/me');
+  return {
+    ...response.data,
+    profile: normalizeProfile(response.data?.data?.profile),
+  };
 }
 
 /**
- * Fetch the authenticated customer's profile from the backend API.
- */
-export async function getCustomerProfile() {
-  throw createApiNotConfiguredError('Fetch Customer Profile');
-}
-
-/**
- * Update the authenticated customer's profile via the backend API.
+ * Update permitted customer profile fields via PATCH /customers/me.
  *
- * @param {{ fullName: string, email: string, mobile: string, alternateMobile?: string }} _payload
+ * @param {{ firstName: string, lastName: string, mobile: string, alternateMobile?: string }} profileData
  */
-export async function updateCustomerProfile(_payload) {
-  throw createApiNotConfiguredError('Update Customer Profile');
+export async function updateProfile(profileData) {
+  const payload = {
+    firstName: String(profileData.firstName || '').trim(),
+    lastName: String(profileData.lastName || '').trim(),
+    mobile: String(profileData.mobile || '').replace(/[\s-]/g, '').trim(),
+    alternateMobile: String(profileData.alternateMobile || '').replace(/[\s-]/g, '').trim(),
+  };
+
+  const response = await apiClient.patch('/customers/me', payload);
+  return {
+    ...response.data,
+    profile: normalizeProfile(response.data?.data?.profile),
+  };
 }
 
 /**
- * Upload a new profile photograph to the backend API.
+ * Upload a new profile photograph via POST /customers/me/photo (multipart field: "photo").
  *
- * @param {File} _file
+ * @param {File} file
  */
-export async function uploadProfilePhoto(_file) {
-  throw createApiNotConfiguredError('Upload Profile Photo');
+export async function uploadProfilePhoto(file) {
+  const formData = new FormData();
+  formData.append('photo', file);
+
+  const response = await apiClient.post('/customers/me/photo', formData);
+  return {
+    ...response.data,
+    profile: normalizeProfile(response.data?.data?.profile),
+  };
 }
 
 /**
- * Remove the customer's profile photograph via the backend API.
+ * Delete the customer's profile photograph via DELETE /customers/me/photo.
  */
 export async function deleteProfilePhoto() {
-  throw createApiNotConfiguredError('Delete Profile Photo');
+  const response = await apiClient.delete('/customers/me/photo');
+  return {
+    ...response.data,
+    profile: normalizeProfile(response.data?.data?.profile),
+  };
 }
 
 const customerProfileService = {
-  SAMPLE_CUSTOMER_PROFILE,
-  getPreviewProfile,
-  updatePreviewProfile,
-  resetPreviewProfile,
-  getCustomerProfile,
-  updateCustomerProfile,
+  getProfile,
+  updateProfile,
   uploadProfilePhoto,
   deleteProfilePhoto,
 };

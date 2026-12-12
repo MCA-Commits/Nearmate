@@ -114,6 +114,17 @@ export const resetPasswordValidation = [
   buildConfirmPasswordRule('newPassword'),
 ];
 
+export const changePasswordValidation = [
+  body('currentPassword')
+    .notEmpty()
+    .withMessage('Current password is required.')
+    .isString()
+    .withMessage('Current password must be a string.'),
+
+  buildPasswordRules('newPassword', 'New password'),
+  buildConfirmPasswordRule('newPassword'),
+];
+
 /**
  * Collects express-validator errors without echoing sensitive field values.
  */

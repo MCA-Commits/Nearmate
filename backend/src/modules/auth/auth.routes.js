@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import authMiddleware from '../../middleware/authMiddleware.js';
 import {
+  changePassword,
   forgotPassword,
   getMe,
   login,
@@ -10,6 +11,7 @@ import {
   resetPassword,
 } from './auth.controller.js';
 import {
+  changePasswordValidation,
   forgotPasswordValidation,
   handleValidationErrors,
   loginValidation,
@@ -63,6 +65,15 @@ router.post(
   resetPasswordValidation,
   handleValidationErrors,
   resetPassword
+);
+
+router.patch(
+  '/change-password',
+  authMiddleware,
+  authEndpointLimiter,
+  changePasswordValidation,
+  handleValidationErrors,
+  changePassword
 );
 
 router.post('/logout', authMiddleware, logout);

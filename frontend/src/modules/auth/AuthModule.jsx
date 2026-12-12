@@ -7,6 +7,8 @@ import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import CustomerProfile from './customer/pages/CustomerProfile.jsx';
 import EditCustomerProfile from './customer/pages/EditCustomerProfile.jsx';
+import AccountSettings from './customer/pages/AccountSettings.jsx';
+import ChangePassword from './customer/pages/ChangePassword.jsx';
 
 /**
  * Module-owned routing component for NearMate Authentication & Customer Management (Module 1).
@@ -33,6 +35,22 @@ function AuthModule() {
           element={
             <ProtectedRoute allowedRoles={['customer']}>
               <EditCustomerProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/settings"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <AccountSettings />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/settings/change-password"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <ChangePassword />
             </ProtectedRoute>
           }
         />

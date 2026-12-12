@@ -56,6 +56,16 @@ export async function resetPassword(payload) {
   return response.data;
 }
 
+/**
+ * Change password for the currently authenticated user.
+ *
+ * @param {{ currentPassword: string, newPassword: string, confirmPassword: string }} payload
+ */
+export async function changePassword(payload) {
+  const response = await apiClient.patch('/auth/change-password', payload);
+  return response.data;
+}
+
 const authService = {
   register,
   login,
@@ -63,6 +73,7 @@ const authService = {
   logout,
   forgotPassword,
   resetPassword,
+  changePassword,
 };
 
 export default authService;
