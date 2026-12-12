@@ -41,3 +41,13 @@ export const deleteMyPhoto = asyncHandler(async (req, res) => {
     profile,
   });
 });
+
+export const getMyDashboard = asyncHandler(async (req, res) => {
+  const dashboard = await customerService.getCustomerDashboard(req.user.id);
+  return ApiResponse.success(
+    res,
+    200,
+    'Customer dashboard retrieved successfully.',
+    dashboard
+  );
+});

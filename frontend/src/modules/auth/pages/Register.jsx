@@ -86,7 +86,7 @@ function Register() {
         password: formValues.password,
         confirmPassword: formValues.confirmPassword,
       });
-      navigate('/customer/profile', { replace: true });
+      navigate('/customer/dashboard', { replace: true });
     } catch (err) {
       if (Array.isArray(err?.errors) && err.errors.length > 0) {
         const mappedFieldErrors = {};

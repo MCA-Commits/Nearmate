@@ -62,7 +62,7 @@ export async function resetPassword(payload) {
  * @param {{ currentPassword: string, newPassword: string, confirmPassword: string }} payload
  */
 export async function changePassword(payload) {
-  const response = await apiClient.patch('/auth/change-password', payload);
+  const response = await apiClient.post('/auth/change-password', payload);
   return response.data;
 }
 

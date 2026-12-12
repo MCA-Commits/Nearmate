@@ -70,7 +70,7 @@ function Login() {
         identifier: formValues.identifier.trim(),
         password: formValues.password,
       });
-      const destination = location.state?.from?.pathname || '/customer/profile';
+      const destination = location.state?.from?.pathname || '/customer/dashboard';
       navigate(destination, { replace: true });
     } catch (err) {
       setStatus({

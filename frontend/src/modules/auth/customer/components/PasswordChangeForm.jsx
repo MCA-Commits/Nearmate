@@ -75,14 +75,21 @@ function PasswordChangeForm({ onSubmit, onCancel, isSubmitting = false, status =
     }
 
     if (onSubmit) {
-      const fieldErrors = await onSubmit({
+      const result = await onSubmit({
         currentPassword: formValues.currentPassword,
         newPassword: formValues.newPassword,
         confirmPassword: formValues.confirmPassword,
       });
 
-      if (fieldErrors && typeof fieldErrors === 'object') {
-        setErrors((prev) => ({ ...prev, ...fieldErrors }));
+      if (result?.success) {
+        setFormValues({
+          currentPassword: '',
+          newPassword: '',
+          confirmPassword: '',
+        });
+        setErrors({});
+      } else if (result?.fieldErrors && typeof result.fieldErrors === 'object') {
+        setErrors((prev) => ({ ...prev, ...result.fieldErrors }));
       }
     }
   };

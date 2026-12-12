@@ -13,7 +13,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
  */
 function ChangePassword() {
   const navigate = useNavigate();
-  const { user, logout, clearAuth } = useAuth();
+  const { user, logout } = useAuth();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState(null);
@@ -49,7 +49,7 @@ function ChangePassword() {
 
       const successMessage =
         result?.message ||
-        'Password changed successfully. Please sign in with your new password.';
+        'Password changed successfully. Your existing refresh tokens have been invalidated.';
 
       setStatus({
         type: 'success',
@@ -57,12 +57,7 @@ function ChangePassword() {
         message: successMessage,
       });
 
-      clearAuth();
-      navigate('/login', {
-        replace: true,
-        state: { passwordChangedMessage: successMessage },
-      });
-      return null;
+      return { success: true };
     } catch (err) {
       const mappedFieldErrors = {};
       if (Array.isArray(err?.errors)) {
@@ -79,7 +74,7 @@ function ChangePassword() {
         message: err?.message || 'Unable to update your password.',
       });
 
-      return mappedFieldErrors;
+      return { success: false, fieldErrors: mappedFieldErrors };
     } finally {
       setIsSubmitting(false);
     }

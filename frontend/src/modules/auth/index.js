@@ -10,10 +10,17 @@ export { default as PasswordStrength } from './components/PasswordStrength.jsx';
 export { default as SocialLoginPlaceholder } from './components/SocialLoginPlaceholder.jsx';
 export { default as authService } from './services/authService.js';
 
+export { default as CustomerDashboard } from './customer/pages/CustomerDashboard.jsx';
 export { default as CustomerProfile } from './customer/pages/CustomerProfile.jsx';
 export { default as EditCustomerProfile } from './customer/pages/EditCustomerProfile.jsx';
 export { default as AccountSettings } from './customer/pages/AccountSettings.jsx';
 export { default as ChangePassword } from './customer/pages/ChangePassword.jsx';
+export { default as CustomerAddresses } from './customer/pages/CustomerAddresses.jsx';
+export { default as CustomerBookings } from './customer/pages/CustomerBookings.jsx';
+export { default as DashboardWelcome } from './customer/components/DashboardWelcome.jsx';
+export { default as DashboardStats } from './customer/components/DashboardStats.jsx';
+export { default as RecentBookings } from './customer/components/RecentBookings.jsx';
+export { default as QuickActions } from './customer/components/QuickActions.jsx';
 export { default as ProfileHeader } from './customer/components/ProfileHeader.jsx';
 export { default as ProfilePhotoUpload } from './customer/components/ProfilePhotoUpload.jsx';
 export { default as ProfileInformation } from './customer/components/ProfileInformation.jsx';
@@ -21,4 +28,9 @@ export { default as ContactInformation } from './customer/components/ContactInfo
 export { default as ProfileCompletion } from './customer/components/ProfileCompletion.jsx';
 export { default as AccountSecurity } from './customer/components/AccountSecurity.jsx';
 export { default as PasswordChangeForm } from './customer/components/PasswordChangeForm.jsx';
+export { default as AddressCard } from './customer/components/AddressCard.jsx';
+export { default as AddressFormModal } from './customer/components/AddressFormModal.jsx';
+export { default as BookingStatusBadge } from './customer/components/BookingStatusBadge.jsx';
+export { default as BookingCard } from './customer/components/BookingCard.jsx';
+export { default as BookingDetailsModal } from './customer/components/BookingDetailsModal.jsx';
 export { default as customerProfileService } from './customer/services/customerProfileService.js';

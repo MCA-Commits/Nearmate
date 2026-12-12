@@ -1,4 +1,7 @@
 import User from '../../models/User.js';
+import Address from '../../models/Address.js';
+import Booking from '../../models/Booking.js';
+import { UPCOMING_BOOKING_STATUSES } from './booking.constants.js';
 import { normalizeMobile } from '../auth/auth.validation.js';
 import { CUSTOMER_MESSAGES } from './customer.constants.js';
 import {
@@ -129,9 +132,51 @@ export async function deleteCustomerProfilePhoto(userId) {
   };
 }
 
+/**
+ * Aggregates real customer profile, address count, booking counts, and recent bookings.
+ */
+export async function getCustomerDashboard(userId) {
+  const [
+    user,
+    savedAddresses,
+    totalBookings,
+    upcomingBookings,
+    completedBookings,
+    recentBookingDocs,
+  ] = await Promise.all([
+    User.findById(userId),
+    Address.countDocuments({ user: userId }),
+    Booking.countDocuments({ customer: userId }),
+    Booking.countDocuments({
+      customer: userId,
+      status: { $in: UPCOMING_BOOKING_STATUSES },
+    }),
+    Booking.countDocuments({ customer: userId, status: 'Completed' }),
+    Booking.find({ customer: userId })
+      .sort({ bookingDate: -1, createdAt: -1 })
+      .limit(5),
+  ]);
+
+  if (!user) {
+    throw createHttpError(404, CUSTOMER_MESSAGES.CUSTOMER_NOT_FOUND);
+  }
+
+  return {
+    profile: user.toProfileObject(),
+    stats: {
+      totalBookings,
+      upcomingBookings,
+      completedBookings,
+      savedAddresses,
+    },
+    recentBookings: recentBookingDocs.map((doc) => doc.toSafeObject()),
+  };
+}
+
 export default {
   getCustomerProfile,
   updateCustomerProfile,
   uploadCustomerProfilePhoto,
   deleteCustomerProfilePhoto,
+  getCustomerDashboard,
 };

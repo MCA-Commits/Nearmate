@@ -5,6 +5,16 @@
 export function getCustomerNavLinks(activeId, navigate) {
   return [
     {
+      id: 'dashboard',
+      label: 'Dashboard',
+      href: '/customer/dashboard',
+      active: activeId === 'dashboard',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/dashboard');
+      },
+    },
+    {
       id: 'profile',
       label: 'My Profile',
       href: '/customer/profile',
@@ -25,6 +35,26 @@ export function getCustomerNavLinks(activeId, navigate) {
       },
     },
     {
+      id: 'addresses',
+      label: 'My Addresses',
+      href: '/customer/addresses',
+      active: activeId === 'addresses',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/addresses');
+      },
+    },
+    {
+      id: 'bookings',
+      label: 'Booking History',
+      href: '/customer/bookings',
+      active: activeId === 'bookings',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/bookings');
+      },
+    },
+    {
       id: 'settings',
       label: 'Account Settings',
       href: '/customer/settings',
@@ -37,15 +67,26 @@ export function getCustomerNavLinks(activeId, navigate) {
   ];
 }
 
-export function getCustomerSidebarItems(activeId, navigate, onFutureFeatureClick) {
-  const handleFuture = (label) => (event) => {
-    event.preventDefault();
-    if (onFutureFeatureClick) {
-      onFutureFeatureClick(label);
-    }
-  };
-
+export function getCustomerSidebarItems(activeId, navigate) {
   return [
+    {
+      id: 'dashboard',
+      label: 'Dashboard',
+      href: '/customer/dashboard',
+      active: activeId === 'dashboard',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/dashboard');
+      },
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1" />
+          <rect x="14" y="3" width="7" height="5" rx="1" />
+          <rect x="14" y="12" width="7" height="9" rx="1" />
+          <rect x="3" y="16" width="7" height="5" rx="1" />
+        </svg>
+      ),
+    },
     {
       id: 'profile',
       label: 'My Profile',
@@ -97,10 +138,12 @@ export function getCustomerSidebarItems(activeId, navigate, onFutureFeatureClick
     {
       id: 'my-addresses',
       label: 'My Addresses',
-      href: '#my-addresses',
-      active: false,
-      badge: 'Soon',
-      onClick: handleFuture('My Addresses'),
+      href: '/customer/addresses',
+      active: activeId === 'addresses',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/addresses');
+      },
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" strokeLinecap="round" strokeLinejoin="round" />
@@ -111,10 +154,12 @@ export function getCustomerSidebarItems(activeId, navigate, onFutureFeatureClick
     {
       id: 'booking-history',
       label: 'Booking History',
-      href: '#booking-history',
-      active: false,
-      badge: 'Soon',
-      onClick: handleFuture('Booking History'),
+      href: '/customer/bookings',
+      active: activeId === 'bookings',
+      onClick: (event) => {
+        event.preventDefault();
+        navigate('/customer/bookings');
+      },
       icon: (
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
