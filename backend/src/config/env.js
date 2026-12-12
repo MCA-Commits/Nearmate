@@ -67,7 +67,37 @@ export function getEnv() {
     JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),
     JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d').trim(),
     BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
+    FRONTEND_URL: (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').trim(),
+    PASSWORD_RESET_EXPIRES_MINUTES: Number(process.env.PASSWORD_RESET_EXPIRES_MINUTES) || 15,
+    SMTP_HOST: (process.env.SMTP_HOST || '').trim(),
+    SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
+    SMTP_SECURE: String(process.env.SMTP_SECURE || 'false').trim().toLowerCase() === 'true',
+    SMTP_USER: (process.env.SMTP_USER || '').trim(),
+    SMTP_PASS: process.env.SMTP_PASS || '',
+    SMTP_FROM: (process.env.SMTP_FROM || '').trim(),
   };
+}
+
+/**
+ * Validates SMTP configuration when email delivery is attempted.
+ * Throws a clear configuration error without exposing secret values.
+ */
+export function validateSmtpConfig() {
+  const requiredSmtp = ['SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'];
+  const missing = requiredSmtp.filter((key) => {
+    const value = process.env[key];
+    return typeof value !== 'string' || value.trim().length === 0;
+  });
+
+  if (missing.length > 0) {
+    const error = new Error(
+      `Email delivery is not configured. Missing SMTP setting(s): ${missing.join(', ')}.`
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
+  return getEnv();
 }
 
 export default getEnv;

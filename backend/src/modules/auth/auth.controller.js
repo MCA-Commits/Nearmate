@@ -23,3 +23,23 @@ export const getMe = asyncHandler(async (req, res) => {
     user: req.user,
   });
 });
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  await authService.requestPasswordReset(req.body);
+  return ApiResponse.success(
+    res,
+    200,
+    AUTH_MESSAGES.FORGOT_PASSWORD_SUCCESS,
+    null
+  );
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  await authService.resetPasswordWithToken(req.body);
+  return ApiResponse.success(
+    res,
+    200,
+    AUTH_MESSAGES.RESET_PASSWORD_SUCCESS,
+    null
+  );
+});

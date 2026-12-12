@@ -16,6 +16,11 @@ export const AUTH_MESSAGES = {
   LOGIN_SUCCESS: 'Login successful',
   LOGOUT_SUCCESS: 'Logout successful',
   PROFILE_FETCHED: 'Authenticated user retrieved',
+  FORGOT_PASSWORD_SUCCESS:
+    'If an account exists with this email, password reset instructions will be sent.',
+  RESET_PASSWORD_SUCCESS:
+    'Password reset successful. Please log in with your new password.',
   INVALID_CREDENTIALS: 'Invalid email/mobile or password.',
   INACTIVE_ACCOUNT: 'Account is inactive. Please contact support.',
+  INVALID_OR_EXPIRED_RESET_TOKEN: 'Password reset token is invalid or has expired.',
 };

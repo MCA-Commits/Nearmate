@@ -50,7 +50,7 @@ function errorMiddleware(err, _req, res, _next) {
   ) {
     statusCode = 503;
     message = 'Database service is currently unavailable.';
-  } else if (statusCode >= 500) {
+  } else if (statusCode === 500) {
     message = 'Internal server error.';
   }
 

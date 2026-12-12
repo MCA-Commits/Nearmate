@@ -35,6 +35,16 @@ JWT_REFRESH_SECRET=replace_with_another_long_random_secret
 JWT_ACCESS_EXPIRES_IN=15m
 JWT_REFRESH_EXPIRES_IN=7d
 BCRYPT_SALT_ROUNDS=12
+
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
+
+FRONTEND_URL=http://localhost:5173
+PASSWORD_RESET_EXPIRES_MINUTES=15
 ```
 
 ---
@@ -117,6 +127,44 @@ npm start
 - `POST /api/v1/auth/logout`
 - **Headers:** `Authorization: Bearer <accessToken>`
 - **Response (`200 OK`):** Clears `refreshTokenHash` in MongoDB and returns `{ success: true, message: "Logout successful", data: null }`.
+
+### 5. Forgot Password
+- `POST /api/v1/auth/forgot-password`
+- **Request Body:**
+```json
+{
+  "email": "customer@example.com"
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "If an account exists with this email, password reset instructions will be sent.",
+  "data": null
+}
+```
+- **Lifecycle & Security:** Generates a `32`-byte random hex token (`crypto.randomBytes(32).toString('hex')`), stores only its SHA-256 hash (`resetPasswordTokenHash`) with a `15`-minute expiry (`resetPasswordExpiresAt`), and emails `${FRONTEND_URL}/reset-password?token=<RAW_TOKEN>` via Nodemailer SMTP. Returns the same generic `200` response whether or not the email exists. If SMTP delivery fails, the stored reset token is immediately cleared.
+
+### 6. Reset Password
+- `POST /api/v1/auth/reset-password`
+- **Request Body:**
+```json
+{
+  "token": "RAW_RESET_TOKEN",
+  "newPassword": "NewSecure@123",
+  "confirmPassword": "NewSecure@123"
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Password reset successful. Please log in with your new password.",
+  "data": null
+}
+```
+- **Lifecycle & Security:** Hashes the submitted token with SHA-256, atomically updates the password (`bcryptjs`) only if the token matches and has not expired, clears `resetPasswordTokenHash`, `resetPasswordExpiresAt`, and `refreshTokenHash` (single-use enforcement). Does not auto-login or issue new JWTs. Stateless access tokens already issued remain valid until their short `15m` expiration.
 
 ---
 

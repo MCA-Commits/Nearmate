@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import User from '../../models/User.js';
 import { getEnv } from '../../config/env.js';
@@ -7,6 +8,7 @@ import {
   hashToken,
 } from '../../utils/tokenUtils.js';
 import { AUTH_MESSAGES, USER_ROLES } from './auth.constants.js';
+import { sendPasswordResetEmail } from './auth.email.js';
 import { normalizeMobile } from './auth.validation.js';
 
 function createHttpError(statusCode, message) {
@@ -116,8 +118,80 @@ export async function logoutCustomer(userId) {
   await User.findByIdAndUpdate(userId, { refreshTokenHash: null });
 }
 
+/**
+ * Generates a single-use password reset token, stores its SHA-256 hash,
+ * and sends a reset link via SMTP. Clears the stored token if email delivery fails.
+ */
+export async function requestPasswordReset({ email }) {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const user = await User.findOne({ email: normalizedEmail });
+
+  // Return silently for unknown or inactive accounts to prevent enumeration
+  if (!user || !user.isActive) {
+    return;
+  }
+
+  const { FRONTEND_URL, PASSWORD_RESET_EXPIRES_MINUTES } = getEnv();
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashToken(rawToken);
+  const expiresAt = new Date(
+    Date.now() + PASSWORD_RESET_EXPIRES_MINUTES * 60 * 1000
+  );
+
+  user.resetPasswordTokenHash = tokenHash;
+  user.resetPasswordExpiresAt = expiresAt;
+  await user.save();
+
+  const baseFrontendUrl = FRONTEND_URL.replace(/\/+$/, '');
+  const resetUrl = `${baseFrontendUrl}/reset-password?token=${rawToken}`;
+
+  try {
+    await sendPasswordResetEmail(user.email, resetUrl);
+  } catch (err) {
+    // Do not leave a usable reset token stored if email delivery fails
+    await User.findByIdAndUpdate(user._id, {
+      resetPasswordTokenHash: null,
+      resetPasswordExpiresAt: null,
+    });
+    throw err;
+  }
+}
+
+/**
+ * Atomically verifies a single-use password reset token, updates the bcrypt password hash,
+ * and clears both reset token fields and refreshTokenHash.
+ */
+export async function resetPasswordWithToken({ token, newPassword }) {
+  const tokenHash = hashToken(String(token).trim());
+  const { BCRYPT_SALT_ROUNDS } = getEnv();
+  const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+
+  const updatedUser = await User.findOneAndUpdate(
+    {
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpiresAt: { $gt: new Date() },
+      isActive: true,
+    },
+    {
+      $set: {
+        password: hashedPassword,
+        resetPasswordTokenHash: null,
+        resetPasswordExpiresAt: null,
+        refreshTokenHash: null,
+      },
+    },
+    { returnDocument: 'after' }
+  );
+
+  if (!updatedUser) {
+    throw createHttpError(400, AUTH_MESSAGES.INVALID_OR_EXPIRED_RESET_TOKEN);
+  }
+}
+
 export default {
   registerCustomer,
   loginCustomer,
   logoutCustomer,
+  requestPasswordReset,
+  resetPasswordWithToken,
 };
