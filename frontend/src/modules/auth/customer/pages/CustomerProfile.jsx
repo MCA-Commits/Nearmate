@@ -10,6 +10,7 @@ import ContactInformation from '../components/ContactInformation.jsx';
 import ProfilePhotoUpload from '../components/ProfilePhotoUpload.jsx';
 import customerProfileService from '../services/customerProfileService.js';
 import { getCustomerNavLinks, getCustomerSidebarItems } from '../utils/customerNav.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 /**
  * NearMate Customer Profile Page (Module 1 - Prompt 02).
@@ -17,10 +18,22 @@ import { getCustomerNavLinks, getCustomerSidebarItems } from '../utils/customerN
  */
 function CustomerProfile() {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [profile, setProfile] = useState(() => customerProfileService.getPreviewProfile());
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const [notice, setNotice] = useState(null);
   const [isPhotoBusy, setIsPhotoBusy] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   const handleFutureFeatureClick = (featureName) => {
     setNotice({
@@ -98,9 +111,19 @@ function CustomerProfile() {
         </Button>
       }
       navbarRightContent={
-        <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-warning-light text-text-primary">
-          Frontend Preview
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary-light text-primary">
+            {user?.email || 'Authenticated'}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleLogout}
+            loading={isLoggingOut}
+          >
+            Sign Out
+          </Button>
+        </div>
       }
     >
       <div className="space-y-6">

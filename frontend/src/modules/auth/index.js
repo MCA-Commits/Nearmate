@@ -1,4 +1,6 @@
 export { default as AuthModule } from './AuthModule.jsx';
+export { AuthProvider, useAuth } from './context/AuthContext.jsx';
+export { default as ProtectedRoute } from './components/ProtectedRoute.jsx';
 export { default as Login } from './pages/Login.jsx';
 export { default as Register } from './pages/Register.jsx';
 export { default as ForgotPassword } from './pages/ForgotPassword.jsx';

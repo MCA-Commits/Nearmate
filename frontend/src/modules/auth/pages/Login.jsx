@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../../components/layouts/AuthLayout.jsx';
 import Input from '../../../components/common/Input.jsx';
 import Button from '../../../components/common/Button.jsx';
 import AuthFormHeader from '../components/AuthFormHeader.jsx';
 import SocialLoginPlaceholder from '../components/SocialLoginPlaceholder.jsx';
-import authService from '../services/authService.js';
-import { validateEmail, validatePassword } from '../utils/validation.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { validateIdentifier, validatePassword } from '../utils/validation.js';
 
 /**
  * NearMate Customer Login Page (Module 1).
+ * Connects to POST /api/v1/auth/login via AuthContext.
  */
 function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
   const [formValues, setFormValues] = useState({
-    email: '',
+    identifier: '',
     password: '',
     rememberMe: false,
   });
@@ -35,15 +40,16 @@ function Login() {
 
   const validateForm = () => {
     const nextErrors = {
-      email: validateEmail(formValues.email),
+      identifier: validateIdentifier(formValues.identifier),
       password: validatePassword(formValues.password, { requiredOnly: true }),
     };
     setErrors(nextErrors);
-    return !nextErrors.email && !nextErrors.password;
+    return !nextErrors.identifier && !nextErrors.password;
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setStatus(null);
 
     if (!validateForm()) {
@@ -52,15 +58,16 @@ function Login() {
 
     setIsSubmitting(true);
     try {
-      await authService.login({
-        email: formValues.email.trim(),
+      await login({
+        identifier: formValues.identifier.trim(),
         password: formValues.password,
-        rememberMe: formValues.rememberMe,
       });
+      const destination = location.state?.from?.pathname || '/customer/profile';
+      navigate(destination, { replace: true });
     } catch (err) {
       setStatus({
-        type: err?.isBackendPending ? 'warning' : 'error',
-        title: err?.isBackendPending ? 'Backend Integration Pending' : 'Unable to Sign In',
+        type: 'error',
+        title: 'Unable to Sign In',
         message: err?.message || 'An unexpected error occurred while signing in.',
       });
     } finally {
@@ -85,15 +92,15 @@ function Login() {
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <Input
-          id="login-email"
-          name="email"
-          type="email"
-          label="Email Address"
-          placeholder="you@example.com"
-          autoComplete="email"
-          value={formValues.email}
-          onChange={handleChange('email')}
-          error={errors.email}
+          id="login-identifier"
+          name="identifier"
+          type="text"
+          label="Email or Mobile Number"
+          placeholder="you@example.com or 9876543210"
+          autoComplete="username"
+          value={formValues.identifier}
+          onChange={handleChange('identifier')}
+          error={errors.identifier}
           disabled={isSubmitting}
           required
         />

@@ -1,108 +1,65 @@
-/**
- * NearMate Authentication Service (Module 1)
- *
- * Frontend-only placeholder service structured for future Axios integration.
- * No backend endpoints are configured yet; all methods fail explicitly with
- * API_NOT_CONFIGURED rather than simulating authentication or persisting credentials.
- */
-
-let apiClient = null;
-
-/**
- * Allows the root application or API layer to inject a configured Axios instance
- * once backend endpoints are available.
- *
- * @param {object} client - Configured HTTP client (e.g., Axios instance)
- */
-export function setAuthApiClient(client) {
-  apiClient = client;
-}
-
-/**
- * Returns the currently configured HTTP client, if any.
- */
-export function getAuthApiClient() {
-  return apiClient;
-}
-
-/**
- * Creates a standardized error indicating backend integration is pending.
- *
- * @param {string} actionLabel - Human-readable action name
- * @returns {Error}
- */
-function createApiNotConfiguredError(actionLabel) {
-  const error = new Error(
-    `Backend API is not connected yet. "${actionLabel}" will be enabled once the NearMate authentication server is integrated.`
-  );
-  error.code = 'API_NOT_CONFIGURED';
-  error.isBackendPending = true;
-  return error;
-}
+import apiClient from '../../../services/apiClient.js';
 
 /**
  * Register a new customer account.
  *
- * @param {{ fullName: string, email: string, mobile: string, password: string }} _payload
+ * @param {{ firstName: string, lastName: string, email: string, mobile: string, password: string, confirmPassword: string }} payload
  */
-export async function register(_payload) {
-  if (!apiClient) {
-    throw createApiNotConfiguredError('Customer Registration');
-  }
-  throw createApiNotConfiguredError('Customer Registration');
+export async function register(payload) {
+  const response = await apiClient.post('/auth/register', payload);
+  return response.data;
 }
 
 /**
- * Authenticate an existing user.
+ * Authenticate an existing customer using email or mobile identifier.
  *
- * @param {{ email: string, password: string, rememberMe?: boolean }} _payload
+ * @param {{ identifier: string, password: string }} payload
  */
-export async function login(_payload) {
-  if (!apiClient) {
-    throw createApiNotConfiguredError('Sign In');
-  }
-  throw createApiNotConfiguredError('Sign In');
+export async function login(payload) {
+  const response = await apiClient.post('/auth/login', payload);
+  return response.data;
 }
 
 /**
- * Log out the current user session.
+ * Retrieve the currently authenticated user's safe profile via /auth/me.
+ */
+export async function getMe() {
+  const response = await apiClient.get('/auth/me');
+  return response.data;
+}
+
+/**
+ * Log out the current user session (clears refreshTokenHash in MongoDB).
  */
 export async function logout() {
-  if (!apiClient) {
-    throw createApiNotConfiguredError('Sign Out');
-  }
-  throw createApiNotConfiguredError('Sign Out');
+  const response = await apiClient.post('/auth/logout');
+  return response.data;
 }
 
 /**
- * Request a password reset link for the given email address.
+ * Request a password reset email for the given registered email address.
  *
- * @param {{ email: string }} _payload
+ * @param {{ email: string }} payload
  */
-export async function forgotPassword(_payload) {
-  if (!apiClient) {
-    throw createApiNotConfiguredError('Password Reset Request');
-  }
-  throw createApiNotConfiguredError('Password Reset Request');
+export async function forgotPassword(payload) {
+  const response = await apiClient.post('/auth/forgot-password', payload);
+  return response.data;
 }
 
 /**
- * Complete password reset using a reset token and new password.
+ * Reset password using the single-use reset token from the URL query parameter.
  *
- * @param {{ token: string, password: string }} _payload
+ * @param {{ token: string, newPassword: string, confirmPassword: string }} payload
  */
-export async function resetPassword(_payload) {
-  if (!apiClient) {
-    throw createApiNotConfiguredError('Reset Password');
-  }
-  throw createApiNotConfiguredError('Reset Password');
+export async function resetPassword(payload) {
+  const response = await apiClient.post('/auth/reset-password', payload);
+  return response.data;
 }
 
 const authService = {
-  setAuthApiClient,
-  getAuthApiClient,
   register,
   login,
+  getMe,
   logout,
   forgotPassword,
   resetPassword,

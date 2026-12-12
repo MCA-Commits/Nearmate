@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
@@ -8,20 +10,35 @@ import EditCustomerProfile from './customer/pages/EditCustomerProfile.jsx';
 
 /**
  * Module-owned routing component for NearMate Authentication & Customer Management (Module 1).
- * Handles auth routes (/login, /register, /forgot-password, /reset-password)
- * and customer profile preview routes (/customer/profile, /customer/profile/edit).
+ * Wraps routes in AuthProvider and protects /customer/* routes with ProtectedRoute.
  */
 function AuthModule() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/customer/profile" element={<CustomerProfile />} />
-      <Route path="/customer/profile/edit" element={<EditCustomerProfile />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route
+          path="/customer/profile"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <CustomerProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/profile/edit"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <EditCustomerProfile />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
 

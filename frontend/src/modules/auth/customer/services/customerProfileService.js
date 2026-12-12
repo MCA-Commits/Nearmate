@@ -1,4 +1,6 @@
-import { getAuthApiClient } from '../../services/authService.js';
+/**
+ * Customer Profile Service (Frontend Preview Mode until Prompt 08).
+ */
 
 /**
  * Sample customer profile data used strictly for frontend preview mode
@@ -55,10 +57,6 @@ export function resetPreviewProfile() {
  * Fetch the authenticated customer's profile from the backend API.
  */
 export async function getCustomerProfile() {
-  const client = getAuthApiClient();
-  if (!client) {
-    throw createApiNotConfiguredError('Fetch Customer Profile');
-  }
   throw createApiNotConfiguredError('Fetch Customer Profile');
 }
 
@@ -68,10 +66,6 @@ export async function getCustomerProfile() {
  * @param {{ fullName: string, email: string, mobile: string, alternateMobile?: string }} _payload
  */
 export async function updateCustomerProfile(_payload) {
-  const client = getAuthApiClient();
-  if (!client) {
-    throw createApiNotConfiguredError('Update Customer Profile');
-  }
   throw createApiNotConfiguredError('Update Customer Profile');
 }
 
@@ -81,10 +75,6 @@ export async function updateCustomerProfile(_payload) {
  * @param {File} _file
  */
 export async function uploadProfilePhoto(_file) {
-  const client = getAuthApiClient();
-  if (!client) {
-    throw createApiNotConfiguredError('Upload Profile Photo');
-  }
   throw createApiNotConfiguredError('Upload Profile Photo');
 }
 
@@ -92,10 +82,6 @@ export async function uploadProfilePhoto(_file) {
  * Remove the customer's profile photograph via the backend API.
  */
 export async function deleteProfilePhoto() {
-  const client = getAuthApiClient();
-  if (!client) {
-    throw createApiNotConfiguredError('Delete Profile Photo');
-  }
   throw createApiNotConfiguredError('Delete Profile Photo');
 }
 

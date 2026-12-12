@@ -10,7 +10,7 @@ import { validateConfirmPassword, validatePassword } from '../utils/validation.j
 
 /**
  * NearMate Reset Password Page (Module 1).
- * Reads the reset token from URL query parameters (?token=...).
+ * Connects to POST /api/v1/auth/reset-password using ?token= from URL query parameters.
  */
 function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -23,6 +23,7 @@ function ResetPassword() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetComplete, setIsResetComplete] = useState(false);
 
   const handleChange = (field) => (event) => {
     setFormValues((prev) => ({ ...prev, [field]: event.target.value }));
@@ -48,6 +49,7 @@ function ResetPassword() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setStatus(null);
 
     if (!resetToken) {
@@ -66,17 +68,25 @@ function ResetPassword() {
 
     setIsSubmitting(true);
     try {
-      await authService.resetPassword({
+      const result = await authService.resetPassword({
         token: resetToken,
-        password: formValues.password,
+        newPassword: formValues.password,
+        confirmPassword: formValues.confirmPassword,
+      });
+      setIsResetComplete(true);
+      setFormValues({ password: '', confirmPassword: '' });
+      setStatus({
+        type: 'success',
+        title: 'Password Reset Successful',
+        message:
+          result?.message ||
+          'Password reset successful. Please log in with your new password.',
       });
     } catch (err) {
       setStatus({
-        type: err?.isBackendPending ? 'warning' : 'error',
-        title: err?.isBackendPending ? 'Backend Integration Pending' : 'Password Reset Failed',
-        message: err?.isBackendPending
-          ? 'Your new password meets validation rules, but it was not saved because the NearMate backend is not connected yet.'
-          : err?.message || 'Unable to reset password.',
+        type: 'error',
+        title: 'Password Reset Failed',
+        message: err?.message || 'Unable to reset password.',
       });
     } finally {
       setIsSubmitting(false);
@@ -109,50 +119,60 @@ function ResetPassword() {
     >
       <AuthFormHeader badge="Password Reset" status={activeStatus} />
 
-      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-        <div>
+      {isResetComplete ? (
+        <div className="pt-2">
+          <Link to="/login" className="block no-underline">
+            <Button type="button" variant="primary" size="lg" fullWidth>
+              Proceed to Sign In
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+          <div>
+            <Input
+              id="reset-password"
+              name="password"
+              type="password"
+              label="New Password"
+              placeholder="Minimum 8 characters"
+              autoComplete="new-password"
+              value={formValues.password}
+              onChange={handleChange('password')}
+              error={errors.password}
+              disabled={isSubmitting}
+              required
+            />
+            <PasswordStrength password={formValues.password} />
+          </div>
+
           <Input
-            id="reset-password"
-            name="password"
+            id="reset-confirm-password"
+            name="confirmPassword"
             type="password"
-            label="New Password"
-            placeholder="Minimum 8 characters"
+            label="Confirm New Password"
+            placeholder="Re-enter your new password"
             autoComplete="new-password"
-            value={formValues.password}
-            onChange={handleChange('password')}
-            error={errors.password}
+            value={formValues.confirmPassword}
+            onChange={handleChange('confirmPassword')}
+            error={errors.confirmPassword}
             disabled={isSubmitting}
             required
           />
-          <PasswordStrength password={formValues.password} />
-        </div>
 
-        <Input
-          id="reset-confirm-password"
-          name="confirmPassword"
-          type="password"
-          label="Confirm New Password"
-          placeholder="Re-enter your new password"
-          autoComplete="new-password"
-          value={formValues.confirmPassword}
-          onChange={handleChange('confirmPassword')}
-          error={errors.confirmPassword}
-          disabled={isSubmitting}
-          required
-        />
-
-        <div className="pt-2">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            fullWidth
-            loading={isSubmitting}
-          >
-            {isSubmitting ? 'Updating Password...' : 'Reset Password'}
-          </Button>
-        </div>
-      </form>
+          <div className="pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={isSubmitting}
+            >
+              {isSubmitting ? 'Updating Password...' : 'Reset Password'}
+            </Button>
+          </div>
+        </form>
+      )}
     </AuthLayout>
   );
 }

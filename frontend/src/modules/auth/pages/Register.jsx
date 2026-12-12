@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../../components/layouts/AuthLayout.jsx';
 import Input from '../../../components/common/Input.jsx';
 import Button from '../../../components/common/Button.jsx';
@@ -7,8 +7,9 @@ import Modal from '../../../components/common/Modal.jsx';
 import AuthFormHeader from '../components/AuthFormHeader.jsx';
 import PasswordStrength from '../components/PasswordStrength.jsx';
 import SocialLoginPlaceholder from '../components/SocialLoginPlaceholder.jsx';
-import authService from '../services/authService.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import {
+  splitFullName,
   validateConfirmPassword,
   validateEmail,
   validateFullName,
@@ -18,8 +19,12 @@ import {
 
 /**
  * NearMate Customer Registration Page (Module 1).
+ * Connects to POST /api/v1/auth/register via AuthContext.
  */
 function Register() {
+  const navigate = useNavigate();
+  const { register } = useAuth();
+
   const [formValues, setFormValues] = useState({
     fullName: '',
     email: '',
@@ -62,24 +67,42 @@ function Register() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setStatus(null);
 
     if (!validateForm()) {
       return;
     }
 
+    const { firstName, lastName } = splitFullName(formValues.fullName);
+
     setIsSubmitting(true);
     try {
-      await authService.register({
-        fullName: formValues.fullName.trim(),
+      await register({
+        firstName,
+        lastName,
         email: formValues.email.trim(),
         mobile: formValues.mobile.replace(/[\s-]/g, ''),
         password: formValues.password,
+        confirmPassword: formValues.confirmPassword,
       });
+      navigate('/customer/profile', { replace: true });
     } catch (err) {
+      if (Array.isArray(err?.errors) && err.errors.length > 0) {
+        const mappedFieldErrors = {};
+        err.errors.forEach((item) => {
+          if (item.field === 'firstName' || item.field === 'lastName') {
+            mappedFieldErrors.fullName = item.message;
+          } else if (item.field) {
+            mappedFieldErrors[item.field] = item.message;
+          }
+        });
+        setErrors((prev) => ({ ...prev, ...mappedFieldErrors }));
+      }
+
       setStatus({
-        type: err?.isBackendPending ? 'warning' : 'error',
-        title: err?.isBackendPending ? 'Backend Integration Pending' : 'Registration Failed',
+        type: 'error',
+        title: err?.status === 409 ? 'Account Already Exists' : 'Registration Failed',
         message: err?.message || 'An unexpected error occurred during registration.',
       });
     } finally {

@@ -9,6 +9,7 @@ import { validateEmail } from '../utils/validation.js';
 
 /**
  * NearMate Forgot Password Page (Module 1).
+ * Connects to POST /api/v1/auth/forgot-password.
  */
 function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -28,6 +29,7 @@ function ForgotPassword() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setStatus(null);
 
     const emailError = validateEmail(email);
@@ -38,16 +40,19 @@ function ForgotPassword() {
 
     setIsSubmitting(true);
     try {
-      await authService.forgotPassword({ email: email.trim() });
+      const result = await authService.forgotPassword({ email: email.trim() });
+      setStatus({
+        type: 'success',
+        title: 'Request Submitted',
+        message:
+          result?.message ||
+          'If an account exists with this email, password reset instructions will be sent.',
+      });
     } catch (err) {
       setStatus({
-        type: err?.isBackendPending ? 'warning' : 'error',
-        title: err?.isBackendPending
-          ? 'Email Service & Backend Not Connected'
-          : 'Unable to Process Request',
-        message: err?.isBackendPending
-          ? `Your email (${email.trim()}) passed validation, but no reset email was sent because the NearMate backend and email service are not connected yet.`
-          : err?.message || 'Unable to submit password reset request.',
+        type: err?.status === 503 ? 'warning' : 'error',
+        title: err?.status === 503 ? 'Email Service Unavailable' : 'Unable to Process Request',
+        message: err?.message || 'Unable to submit password reset request.',
       });
     } finally {
       setIsSubmitting(false);

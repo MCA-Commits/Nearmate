@@ -20,6 +20,41 @@ export function validateFullName(value) {
 }
 
 /**
+ * Split a full name string into firstName and lastName for backend registration.
+ */
+export function splitFullName(fullName = '') {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return { firstName: '', lastName: '' };
+  }
+  if (parts.length === 1) {
+    return { firstName: parts[0], lastName: parts[0] };
+  }
+  return {
+    firstName: parts[0],
+    lastName: parts.slice(1).join(' '),
+  };
+}
+
+/**
+ * Validate login identifier (either valid email address or 10-digit Indian mobile number).
+ */
+export function validateIdentifier(value) {
+  const trimmed = (value || '').trim();
+  if (!trimmed) {
+    return 'Email or mobile number is required.';
+  }
+  if (trimmed.includes('@')) {
+    return validateEmail(trimmed);
+  }
+  const digits = trimmed.replace(/[\s-]/g, '');
+  if (!INDIAN_MOBILE_REGEX.test(digits)) {
+    return 'Enter a valid email address or 10-digit Indian mobile number.';
+  }
+  return '';
+}
+
+/**
  * Validate email address input.
  */
 export function validateEmail(value) {
@@ -56,6 +91,20 @@ export function validatePassword(value, { minLength = 8, requiredOnly = false, l
   }
   if (!requiredOnly && value.length < minLength) {
     return `${label} must be at least ${minLength} characters long.`;
+  }
+  if (!requiredOnly) {
+    if (!/[A-Z]/.test(value)) {
+      return `${label} must contain at least one uppercase letter.`;
+    }
+    if (!/[a-z]/.test(value)) {
+      return `${label} must contain at least one lowercase letter.`;
+    }
+    if (!/\d/.test(value)) {
+      return `${label} must contain at least one number.`;
+    }
+    if (!/[^A-Za-z0-9]/.test(value)) {
+      return `${label} must contain at least one special character.`;
+    }
   }
   return '';
 }
