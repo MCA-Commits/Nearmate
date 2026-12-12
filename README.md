@@ -645,19 +645,19 @@ One-credit/
 
 ### Module Ownership & Branch Mapping
 
-| Team Member | GitHub Branch | Frontend Folder | Backend Folder |
-| :--- | :--- | :--- | :--- |
-| Member 1 | `feature/authentication` | `frontend/src/modules/auth/` | `backend/src/modules/auth/` |
-| Member 2 | `feature/provider-management` | `frontend/src/modules/provider/` | `backend/src/modules/provider/` |
-| Member 3 | `feature/location-discovery` | `frontend/src/modules/discovery/` | `backend/src/modules/discovery/` |
-| Member 4 | `feature/booking` | `frontend/src/modules/booking/` | `backend/src/modules/booking/` |
-| Member 5 | `feature/admin-dashboard` | `frontend/src/modules/admin/` | `backend/src/modules/admin/` |
+| Team Member | GitHub Branch      | Frontend Folder                   | Backend Folder                   |
+| :---------- | :----------------- | :-------------------------------- | :------------------------------- |
+| Member 1    | `feature/Module-1` | `frontend/src/modules/auth/`      | `backend/src/modules/auth/`      |
+| Member 2    | `feature/Module-2` | `frontend/src/modules/provider/`  | `backend/src/modules/provider/`  |
+| Member 3    | `module3`          | `frontend/src/modules/discovery/` | `backend/src/modules/discovery/` |
+| Member 4    | `Module-4`         | `frontend/src/modules/booking/`   | `backend/src/modules/booking/`   |
+| Member 5    | `feature/module-5` | `frontend/src/modules/admin/`     | `backend/src/modules/admin/`     |
 
 ### Team Sync Rules
 
 1. **Work inside your assigned module folder:** Push new pages, module-specific components, API wrappers, controllers, and models only inside your own `modules/<name>/` directory.
 2. **Do not duplicate shared files:** Always import UI components from `frontend/src/components/common/` and `frontend/src/components/layouts/`, and styles from `frontend/src/styles/`.
-3. **Sync shared changes through `main`:** Any update to shared folders (`styles/`, `components/`, `services/`, `routes/`, `backend/src/config/`, `backend/src/middleware/`, or `App.jsx`) should be merged into `main` first, then pulled/merged into all five `feature/*` branches.
+3. **Sync shared changes through `main`:** Any update to shared folders (`styles/`, `components/`, `services/`, `routes/`, `backend/src/config/`, `backend/src/middleware/`, or `App.jsx`) should be merged into `main` first, then pulled/merged into all five module branches.
 
 ---
 
