@@ -8,6 +8,7 @@ import ApiResponse from './utils/ApiResponse.js';
 import notFoundMiddleware from './middleware/notFoundMiddleware.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import customerRoutes from './modules/customer/customer.routes.js';
 
 const app = express();
 
@@ -72,8 +73,9 @@ app.get('/api/v1/health', (_req, res) => {
   });
 });
 
-// Module 1: Authentication routes
+// Module 1: Authentication & Customer Profile routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/customers', customerRoutes);
 
 // Undefined route & centralized error handling
 app.use(notFoundMiddleware);

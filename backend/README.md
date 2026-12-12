@@ -45,6 +45,10 @@ SMTP_FROM=
 
 FRONTEND_URL=http://localhost:5173
 PASSWORD_RESET_EXPIRES_MINUTES=15
+
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
 
 ---
@@ -165,6 +169,30 @@ npm start
 }
 ```
 - **Lifecycle & Security:** Hashes the submitted token with SHA-256, atomically updates the password (`bcryptjs`) only if the token matches and has not expired, clears `resetPasswordTokenHash`, `resetPasswordExpiresAt`, and `refreshTokenHash` (single-use enforcement). Does not auto-login or issue new JWTs. Stateless access tokens already issued remain valid until their short `15m` expiration.
+
+---
+
+## Customer Profile Endpoints (`/api/v1/customers`)
+
+All customer endpoints require `Authorization: Bearer <accessToken>` and `role === "customer"`.
+
+### 1. Get Customer Profile
+- `GET /api/v1/customers/me`
+- **Response (`200 OK`):** Returns `{ success: true, message: "Customer profile retrieved successfully.", data: { profile: { id, firstName, lastName, fullName, email, mobile, alternateMobile, profilePhoto, role, createdAt, updatedAt } } }`.
+
+### 2. Update Customer Profile
+- `PATCH /api/v1/customers/me`
+- **Permitted Fields:** `firstName` (min 2 chars), `lastName` (min 2 chars), `mobile` (unique Indian 10-digit starting 6–9), `alternateMobile` (optional Indian 10-digit).
+- **Known Limitation:** Direct `email` updates are rejected (`400`) until an email verification flow is implemented. Protected fields (`role`, `isActive`, `password`, tokens) and unknown fields are also rejected (`400`).
+
+### 3. Upload Customer Profile Photo
+- `POST /api/v1/customers/me/photo` (`multipart/form-data`, field name: `photo`)
+- **Validation:** JPG, JPEG, PNG, or WEBP only; maximum `5 MB`.
+- **Storage:** Uploads to Cloudinary (`nearmate/customers/avatars`), stores `{ url, publicId }` in MongoDB, and deletes any previous `publicId` after replacement. Returns `503` if Cloudinary environment variables are not configured.
+
+### 4. Delete Customer Profile Photo
+- `DELETE /api/v1/customers/me/photo`
+- Deletes the existing Cloudinary asset (when present), sets `profilePhoto` to `null` in MongoDB, and returns the updated profile.
 
 ---
 

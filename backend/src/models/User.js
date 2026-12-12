@@ -25,6 +25,21 @@ const userSchema = new mongoose.Schema(
       trim: true,
       unique: true,
     },
+    alternateMobile: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    profilePhoto: {
+      type: new mongoose.Schema(
+        {
+          url: { type: String, trim: true, default: '' },
+          publicId: { type: String, trim: true, default: '' },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
     password: {
       type: String,
       required: [true, 'Password is required.'],
@@ -84,6 +99,30 @@ userSchema.methods.toSafeObject = function toSafeObject() {
     email: this.email,
     mobile: this.mobile,
     role: this.role,
+  };
+};
+
+/**
+ * Returns the full customer profile representation without sensitive auth/token fields.
+ */
+userSchema.methods.toProfileObject = function toProfileObject() {
+  return {
+    id: this._id,
+    firstName: this.firstName,
+    lastName: this.lastName,
+    fullName: `${this.firstName} ${this.lastName}`.trim(),
+    email: this.email,
+    mobile: this.mobile,
+    alternateMobile: this.alternateMobile || '',
+    profilePhoto: this.profilePhoto?.url
+      ? {
+          url: this.profilePhoto.url,
+          publicId: this.profilePhoto.publicId || '',
+        }
+      : null,
+    role: this.role,
+    createdAt: this.createdAt,
+    updatedAt: this.updatedAt,
   };
 };
 

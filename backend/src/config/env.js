@@ -75,6 +75,9 @@ export function getEnv() {
     SMTP_USER: (process.env.SMTP_USER || '').trim(),
     SMTP_PASS: process.env.SMTP_PASS || '',
     SMTP_FROM: (process.env.SMTP_FROM || '').trim(),
+    CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+    CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || '').trim(),
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
   };
 }
 
@@ -92,6 +95,32 @@ export function validateSmtpConfig() {
   if (missing.length > 0) {
     const error = new Error(
       `Email delivery is not configured. Missing SMTP setting(s): ${missing.join(', ')}.`
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
+  return getEnv();
+}
+
+/**
+ * Validates Cloudinary storage configuration when image upload/deletion is attempted.
+ * Throws a 503 configuration error without exposing secret values.
+ */
+export function validateCloudinaryConfig() {
+  const requiredCloudinary = [
+    'CLOUDINARY_CLOUD_NAME',
+    'CLOUDINARY_API_KEY',
+    'CLOUDINARY_API_SECRET',
+  ];
+  const missing = requiredCloudinary.filter((key) => {
+    const value = process.env[key];
+    return typeof value !== 'string' || value.trim().length === 0;
+  });
+
+  if (missing.length > 0) {
+    const error = new Error(
+      `Profile photo storage is not configured. Missing Cloudinary setting(s): ${missing.join(', ')}.`
     );
     error.statusCode = 503;
     throw error;

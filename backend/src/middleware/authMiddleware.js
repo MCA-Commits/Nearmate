@@ -46,4 +46,18 @@ const authMiddleware = asyncHandler(async (req, _res, next) => {
   next();
 });
 
+/**
+ * Enforces role-based access control on authenticated routes.
+ */
+export function requireRole(...allowedRoles) {
+  return (req, _res, next) => {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      const error = new Error('You do not have permission to access this resource.');
+      error.statusCode = 403;
+      return next(error);
+    }
+    return next();
+  };
+}
+
 export default authMiddleware;
