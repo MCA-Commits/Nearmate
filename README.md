@@ -8,7 +8,7 @@ The platform helps users find reliable service providers in unfamiliar locations
 
 files changed by dhanush
 
-## Table of Contents
+## Table of Contentsx
 
 1. [Problem Statement](#1-problem-statement)
 2. [Proposed Solution](#2-proposed-solution)
