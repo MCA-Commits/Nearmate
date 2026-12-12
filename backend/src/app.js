@@ -1,0 +1,78 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import { getEnv } from './config/env.js';
+import { getDatabaseStatus } from './config/database.js';
+import ApiResponse from './utils/ApiResponse.js';
+import notFoundMiddleware from './middleware/notFoundMiddleware.js';
+import errorMiddleware from './middleware/errorMiddleware.js';
+
+const app = express();
+
+// Security headers
+app.use(helmet());
+
+// Restricted CORS for configured frontend origin
+app.use(
+  cors({
+    origin(origin, callback) {
+      const { CLIENT_URL } = getEnv();
+      // Allow same-origin / non-browser requests (no Origin header) or configured CLIENT_URL
+      if (!origin || origin === CLIENT_URL) {
+        return callback(null, true);
+      }
+      const corsError = new Error('Origin not allowed by CORS policy.');
+      corsError.statusCode = 403;
+      return callback(corsError);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+// Body parsers with strict size limits
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+// API rate limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) =>
+    ApiResponse.error(res, 429, 'Too many requests. Please try again later.', null),
+});
+
+app.use('/api/v1', apiLimiter);
+
+// Versioned Health Check API
+app.get('/api/v1/health', (_req, res) => {
+  const dbStatus = getDatabaseStatus();
+  const isDbConnected = dbStatus === 'connected';
+
+  if (!isDbConnected) {
+    return ApiResponse.error(
+      res,
+      503,
+      'NearMate API is running, but database is unavailable',
+      {
+        api: 'healthy',
+        database: 'unavailable',
+      }
+    );
+  }
+
+  return ApiResponse.success(res, 200, 'NearMate API is running', {
+    api: 'healthy',
+    database: 'connected',
+  });
+});
+
+// Undefined route & centralized error handling
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+export default app;
