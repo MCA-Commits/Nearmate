@@ -26,9 +26,10 @@ The platform helps users find reliable service providers in unfamiliar locations
 9. [Application Workflow](#9-application-workflow)
 10. [Project Development Phases](#10-project-development-phases)
 11. [Team Member Allocation](#11-team-member-allocation)
-12. [Future Enhancements](#12-future-enhancements)
-13. [Expected Outcome](#13-expected-outcome)
-14. [Project Information](#14-project-information)
+12. [Project Folder Structure](#12-project-folder-structure)
+13. [Future Enhancements](#13-future-enhancements)
+14. [Expected Outcome](#14-expected-outcome)
+15. [Project Information](#15-project-information)
 
 ---
 
@@ -556,7 +557,111 @@ All five members should work using a shared GitHub repository and common API spe
 
 ---
 
-## 12. Future Enhancements
+## 12. Project Folder Structure
+
+To keep all five feature branches cleanly synchronized without merge conflicts, shared code lives in centralized folders (managed through `main`), while each developer places their module-specific pages, components, API services, routes, controllers, and models inside their dedicated module folder.
+
+> **UI Standards:** All frontend modules must reuse the shared components and theme tokens documented in [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md).
+
+### Repository Directory Tree
+
+```text
+One-credit/
+├── .gitignore
+├── README.md
+├── UI_STYLE_GUIDE.md                     # Centralized UI standards & team rules
+│
+├── frontend/                             # React + Vite + Tailwind CSS
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── eslint.config.js
+│   ├── postcss.config.js
+│   ├── tailwind.config.js
+│   ├── vite.config.js
+│   └── src/
+│       ├── main.jsx                      # Global CSS entry point
+│       ├── App.jsx                       # Root app & route mounting
+│       │
+│       ├── styles/                       # [Shared] Centralized design tokens
+│       │   ├── colors.js
+│       │   ├── theme.js
+│       │   └── global.css
+│       │
+│       ├── components/                   # [Shared] Common UI & page shells
+│       │   ├── common/
+│       │   │   ├── Button.jsx
+│       │   │   ├── Card.jsx
+│       │   │   ├── Input.jsx
+│       │   │   ├── Loader.jsx
+│       │   │   ├── Modal.jsx
+│       │   │   ├── Navbar.jsx
+│       │   │   └── Sidebar.jsx
+│       │   └── layouts/
+│       │       ├── AuthLayout.jsx
+│       │       └── DashboardLayout.jsx
+│       │
+│       ├── services/                     # [Shared] Base Axios/fetch API client
+│       ├── routes/                       # [Shared] App router & role guards
+│       │
+│       └── modules/                      # [Module-Owned] Feature workspaces
+│           ├── auth/                     # Member 1: Login, register, customer profile
+│           │   ├── pages/
+│           │   ├── components/
+│           │   └── services/
+│           ├── provider/                 # Member 2: Provider profile, services, availability
+│           │   ├── pages/
+│           │   ├── components/
+│           │   └── services/
+│           ├── discovery/                # Member 3: GPS, Leaflet maps, search, filters
+│           │   ├── pages/
+│           │   ├── components/
+│           │   └── services/
+│           ├── booking/                  # Member 4: Bookings, emergency requests, chat, reviews
+│           │   ├── pages/
+│           │   ├── components/
+│           │   └── services/
+│           └── admin/                    # Member 5: Verification, user/category management, reports
+│               ├── pages/
+│               ├── components/
+│               └── services/
+│
+└── backend/                              # Node.js + Express.js + MongoDB
+    ├── package.json
+    ├── .env.example
+    └── src/
+        ├── app.js                        # Express app & middleware setup
+        ├── server.js                     # Server entry point & Socket.IO initialization
+        ├── config/                       # [Shared] DB connection, Cloudinary, env config
+        ├── middleware/                   # [Shared] JWT auth, role checks, error handler
+        ├── utils/                        # [Shared] Helpers & Socket.IO utilities
+        └── modules/                      # [Module-Owned] Backend feature workspaces
+            ├── auth/                     # Member 1: auth & customer routes/controllers/models
+            ├── provider/                 # Member 2: provider, service & availability APIs
+            ├── discovery/                # Member 3: location & geospatial search APIs
+            ├── booking/                  # Member 4: booking, messaging, notifications & review APIs
+            └── admin/                    # Member 5: verification, categories, complaints & reports APIs
+```
+
+### Module Ownership & Branch Mapping
+
+| Team Member | GitHub Branch | Frontend Folder | Backend Folder |
+| :--- | :--- | :--- | :--- |
+| Member 1 | `feature/authentication` | `frontend/src/modules/auth/` | `backend/src/modules/auth/` |
+| Member 2 | `feature/provider-management` | `frontend/src/modules/provider/` | `backend/src/modules/provider/` |
+| Member 3 | `feature/location-discovery` | `frontend/src/modules/discovery/` | `backend/src/modules/discovery/` |
+| Member 4 | `feature/booking` | `frontend/src/modules/booking/` | `backend/src/modules/booking/` |
+| Member 5 | `feature/admin-dashboard` | `frontend/src/modules/admin/` | `backend/src/modules/admin/` |
+
+### Team Sync Rules
+
+1. **Work inside your assigned module folder:** Push new pages, module-specific components, API wrappers, controllers, and models only inside your own `modules/<name>/` directory.
+2. **Do not duplicate shared files:** Always import UI components from `frontend/src/components/common/` and `frontend/src/components/layouts/`, and styles from `frontend/src/styles/`.
+3. **Sync shared changes through `main`:** Any update to shared folders (`styles/`, `components/`, `services/`, `routes/`, `backend/src/config/`, `backend/src/middleware/`, or `App.jsx`) should be merged into `main` first, then pulled/merged into all five `feature/*` branches.
+
+---
+
+## 13. Future Enhancements
 
 - AI-powered service provider recommendations.
 - Smart provider matching based on distance, ratings, and availability.
@@ -571,7 +676,7 @@ All five members should work using a shared GitHub repository and common API spe
 
 ---
 
-## 13. Expected Outcome
+## 14. Expected Outcome
 
 NearMate aims to simplify the process of finding local service professionals by bringing customers, local shops, and individual service workers into one centralized digital platform.
 
@@ -581,7 +686,7 @@ It reduces the difficulty of finding reliable services in unfamiliar locations a
 
 ---
 
-## 14. Project Information
+## 15. Project Information
 
 | Property      | Details                                              |
 | :------------ | :--------------------------------------------------- |
