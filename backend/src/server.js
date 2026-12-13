@@ -2,6 +2,8 @@ import http from 'node:http';
 import { validateEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import app from './app.js';
+import { initSocket } from './utils/socket.js';
+import { registerBookingSocketHandlers } from './modules/booking/sockets/bookingSocket.js';
 
 let httpServer = null;
 let isShuttingDown = false;
@@ -52,6 +54,7 @@ async function startServer() {
   }
 
   httpServer = http.createServer(app);
+  initSocket(httpServer, registerBookingSocketHandlers);
 
   await new Promise((resolve, reject) => {
     httpServer.once('error', reject);
