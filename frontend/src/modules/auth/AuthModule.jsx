@@ -18,6 +18,15 @@ import CustomerBookings from './customer/pages/CustomerBookings.jsx';
 import ProviderWorkspace from '../provider/ProviderWorkspace.jsx';
 import { PROVIDER_PAGES } from '../provider/constants/providerConstants.js';
 import { ServiceDiscovery } from '../discovery';
+import {
+  AdminBookingsPage,
+  AdminCategoriesPage,
+  AdminComplaintsPage,
+  AdminDashboardPage,
+  AdminProvidersPage,
+  AdminReportsPage,
+  AdminUsersPage,
+} from '../admin';
 
 function ProviderRouteShell({ initialPage }) {
   const navigate = useNavigate();
@@ -201,6 +210,64 @@ function AuthModule() {
           element={
             <ProtectedRoute allowedRoles={['provider']}>
               <ProviderRouteShell initialPage={PROVIDER_PAGES.VERIFICATION} />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin routes (Module 5) */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminUsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/providers"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminProvidersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/categories"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminCategoriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/complaints"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminComplaintsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminReportsPage />
             </ProtectedRoute>
           }
         />

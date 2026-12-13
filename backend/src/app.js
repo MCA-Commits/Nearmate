@@ -13,6 +13,7 @@ import errorMiddleware from './middleware/errorMiddleware.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import customerRoutes from './modules/customer/customer.routes.js';
 import discoveryRoutes from './modules/discovery/discovery.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 
 const require = createRequire(import.meta.url);
 const { createProviderModule } = require('./modules/provider/index.js');
@@ -95,6 +96,9 @@ app.use('/api/v1/providers', providerModule.router);
 
 // Module 3: Location-Based Service Discovery routes
 app.use('/api/v1/discovery', discoveryRoutes);
+
+// Module 5: Admin Dashboard & Platform Management routes
+app.use('/api/v1/admin', adminRoutes);
 
 // Undefined route & centralized error handling
 app.use(notFoundMiddleware);

@@ -1,7 +1,20 @@
+import mongoose from 'mongoose';
 import ApiResponse from '../../utils/ApiResponse.js';
 import asyncHandler from '../../utils/asyncHandler.js';
+import SearchLog from '../admin/models/SearchLog.js';
 import defaultDiscoveryService from './discovery.service.js';
 import { parseDiscoveryFilters } from './discovery.validation.js';
+
+function logDiscoverySearch(filters) {
+  if (mongoose.connection?.readyState !== 1) return;
+  const queryText = String(filters.q || filters.category || '').trim();
+  if (!queryText || queryText === 'all') return;
+  SearchLog.create({
+    query: queryText.toLowerCase(),
+    categoryName: filters.category && filters.category !== 'all' ? filters.category : '',
+    city: filters.city || '',
+  }).catch(() => {});
+}
 
 export function createDiscoveryController(discoveryService = defaultDiscoveryService) {
   return {
@@ -18,6 +31,7 @@ export function createDiscoveryController(discoveryService = defaultDiscoverySer
     discoverProviders: asyncHandler(async (req, res) => {
       const filters = parseDiscoveryFilters(req.query);
       const data = await discoveryService.discoverProviders(filters);
+      logDiscoverySearch(filters);
       return ApiResponse.success(
         res,
         200,
@@ -29,6 +43,7 @@ export function createDiscoveryController(discoveryService = defaultDiscoverySer
     discoverServices: asyncHandler(async (req, res) => {
       const filters = parseDiscoveryFilters(req.query);
       const data = await discoveryService.discoverServices(filters);
+      logDiscoverySearch(filters);
       return ApiResponse.success(
         res,
         200,
