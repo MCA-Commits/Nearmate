@@ -17,6 +17,7 @@ import CustomerAddresses from './customer/pages/CustomerAddresses.jsx';
 import CustomerBookings from './customer/pages/CustomerBookings.jsx';
 import ProviderWorkspace from '../provider/ProviderWorkspace.jsx';
 import { PROVIDER_PAGES } from '../provider/constants/providerConstants.js';
+import { ServiceDiscovery } from '../discovery';
 
 function ProviderRouteShell({ initialPage }) {
   const navigate = useNavigate();
@@ -78,6 +79,22 @@ function AuthModule() {
           element={
             <ProtectedRoute allowedRoles={['customer']}>
               <CustomerDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/customer/discover"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <ServiceDiscovery />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/discover"
+          element={
+            <ProtectedRoute allowedRoles={['customer']}>
+              <ServiceDiscovery />
             </ProtectedRoute>
           }
         />
