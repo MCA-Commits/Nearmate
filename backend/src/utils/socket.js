@@ -8,11 +8,16 @@ export function initSocket(httpServer, registerHandlers) {
   ioInstance = new Server(httpServer, {
     cors: {
       origin(origin, callback) {
+        const allowedOrigins = String(CLIENT_URL || '')
+          .split(',')
+          .map((item) => item.trim().replace(/\/+$/, ''))
+          .filter(Boolean);
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
         const isLocalDevOrigin =
           NODE_ENV !== 'production' &&
           origin &&
           /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-        if (!origin || origin === CLIENT_URL || isLocalDevOrigin) {
+        if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalDevOrigin) {
           return callback(null, true);
         }
         return callback(new Error('Origin not allowed by CORS policy.'));

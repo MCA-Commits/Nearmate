@@ -10,7 +10,8 @@ import { AppError } from '../modules/booking/utils/bookingResponse.js';
  */
 export function authenticate(req, _res, next) {
   const env = getEnv();
-  const authHeader = req.headers.authorization || '';
+  const headers = (req && req.headers) || {};
+  const authHeader = headers.authorization || '';
 
   if (authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
@@ -33,14 +34,14 @@ export function authenticate(req, _res, next) {
     }
   }
 
-  if (env.ALLOW_DEV_AUTH_HEADER && req.headers['x-dev-user-id']) {
-    const devRole = String(req.headers['x-dev-user-role'] || 'customer').toLowerCase();
+  if (env.ALLOW_DEV_AUTH_HEADER && headers['x-dev-user-id']) {
+    const devRole = String(headers['x-dev-user-role'] || 'customer').toLowerCase();
     req.user = {
-      id: String(req.headers['x-dev-user-id']),
+      id: String(headers['x-dev-user-id']),
       role: devRole,
-      name: String(req.headers['x-dev-user-name'] || (devRole === 'provider' ? 'Demo Provider' : 'Demo Customer')),
-      email: String(req.headers['x-dev-user-email'] || ''),
-      phone: String(req.headers['x-dev-user-phone'] || ''),
+      name: String(headers['x-dev-user-name'] || (devRole === 'provider' ? 'Demo Provider' : 'Demo Customer')),
+      email: String(headers['x-dev-user-email'] || ''),
+      phone: String(headers['x-dev-user-phone'] || ''),
       isDevHeader: true,
     };
     return next();

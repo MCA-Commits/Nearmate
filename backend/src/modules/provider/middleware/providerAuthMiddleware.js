@@ -19,7 +19,6 @@ function extractAuthenticatedUserId(req) {
 function resolveSharedAuthMiddleware() {
   const candidatePaths = [
     '../../../middleware/authMiddleware',
-    '../../../middleware/auth',
     '../../auth/middleware/authMiddleware',
   ];
 
@@ -28,7 +27,6 @@ function resolveSharedAuthMiddleware() {
       const loaded = require(modulePath);
       if (typeof loaded === 'function') return loaded;
       if (loaded && typeof loaded.protect === 'function') return loaded.protect;
-      if (loaded && typeof loaded.authenticate === 'function') return loaded.authenticate;
       if (loaded && typeof loaded.verifyToken === 'function') return loaded.verifyToken;
     } catch {
       // Shared middleware may not be present until all modules are merged

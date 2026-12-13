@@ -13,6 +13,8 @@ import notFoundMiddleware from './middleware/notFoundMiddleware.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import customerRoutes from './modules/customer/customer.routes.js';
+import discoveryRoutes from './modules/discovery/discovery.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
 import bookingRoutes from './modules/booking/routes/bookingRoutes.js';
 import messageRoutes from './modules/booking/routes/messageRoutes.js';
 import notificationRoutes from './modules/booking/routes/notificationRoutes.js';
@@ -33,28 +35,21 @@ app.use(
   })
 );
 
-// Restricted CORS for configured frontend origin(s)
+// Restricted CORS for configured frontend origin(s) (also allows localhost dev ports in development)
 app.use(
   cors({
     origin(origin, callback) {
-      const { CLIENT_URL } = getEnv();
+      const { CLIENT_URL, NODE_ENV } = getEnv();
       const allowedOrigins = String(CLIENT_URL || '')
         .split(',')
         .map((item) => item.trim().replace(/\/+$/, ''))
         .filter(Boolean);
       const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
-      // Allow same-origin / non-browser requests (no Origin header) or configured CLIENT_URL
-      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
-// Restricted CORS for configured frontend origin (allows localhost dev ports in development)
-app.use(
-  cors({
-    origin(origin, callback) {
-      const { CLIENT_URL, NODE_ENV } = getEnv();
       const isLocalDevOrigin =
         NODE_ENV !== 'production' &&
         origin &&
         /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-      if (!origin || origin === CLIENT_URL || isLocalDevOrigin) {
+      if (!origin || allowedOrigins.includes(normalizedOrigin) || isLocalDevOrigin) {
         return callback(null, true);
       }
       const corsError = new Error('Origin not allowed by CORS policy.');
@@ -139,11 +134,17 @@ const providerModule = createProviderModule({
 });
 app.use('/api/v1/providers', providerModule.router);
 
+// Module 3: Location-Based Service Discovery routes
+app.use('/api/v1/discovery', discoveryRoutes);
+
 // Module 4: Booking & Communication Management routes
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reviews', reviewRoutes);
+
+// Module 5: Admin Dashboard & Platform Management routes
+app.use('/api/v1/admin', adminRoutes);
 
 // Undefined route & centralized error handling
 app.use(notFoundMiddleware);

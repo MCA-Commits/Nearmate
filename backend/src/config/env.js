@@ -70,25 +70,12 @@ export function getEnv() {
   const parsedPort = rawPort ? Number(rawPort) : 5000;
   const rawSalt = stripEnvQuotes(process.env.BCRYPT_SALT_ROUNDS);
   const parsedSalt = rawSalt ? Number(rawSalt) : 12;
-
-  return {
-    PORT: Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 5000,
-    NODE_ENV: (process.env.NODE_ENV || 'development').trim(),
-    MONGODB_URI: (process.env.MONGODB_URI || '').trim(),
-    DB_NAME: (process.env.DB_NAME || '').trim(),
-    CLIENT_URL: stripEnvQuotes(process.env.CLIENT_URL).replace(/\/+$/, ''),
-    JWT_ACCESS_SECRET: (process.env.JWT_ACCESS_SECRET || '').trim(),
-    JWT_REFRESH_SECRET: (process.env.JWT_REFRESH_SECRET || '').trim(),
-    JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),
-    JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d').trim(),
-    BCRYPT_SALT_ROUNDS: Number.isInteger(parsedSalt) ? parsedSalt : 12,
-    FRONTEND_URL: stripEnvQuotes(process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, ''),
   const nodeEnv = (process.env.NODE_ENV || 'development').trim();
-  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').trim();
+  const clientUrl = stripEnvQuotes(process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');
   const jwtAccessSecret = (process.env.JWT_ACCESS_SECRET || '').trim();
 
   return {
-    PORT: Number(process.env.PORT) || 5000,
+    PORT: Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 5000,
     NODE_ENV: nodeEnv,
     MONGODB_URI: (process.env.MONGODB_URI || '').trim(),
     DB_NAME: (process.env.DB_NAME || '').trim(),
@@ -97,8 +84,8 @@ export function getEnv() {
     JWT_REFRESH_SECRET: (process.env.JWT_REFRESH_SECRET || '').trim(),
     JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),
     JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d').trim(),
-    BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
-    FRONTEND_URL: (process.env.FRONTEND_URL || clientUrl).trim(),
+    BCRYPT_SALT_ROUNDS: Number.isInteger(parsedSalt) ? parsedSalt : 12,
+    FRONTEND_URL: stripEnvQuotes(process.env.FRONTEND_URL || clientUrl || 'http://localhost:5173').replace(/\/+$/, ''),
     PASSWORD_RESET_EXPIRES_MINUTES: Number(process.env.PASSWORD_RESET_EXPIRES_MINUTES) || 15,
     SMTP_HOST: (process.env.SMTP_HOST || '').trim(),
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
