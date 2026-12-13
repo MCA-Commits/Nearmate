@@ -94,8 +94,8 @@ export const registerProviderValidation = [
     .isLength({ max: 120 })
     .withMessage('Business name must not exceed 120 characters.')
     .custom((value, { req }) => {
-      if (req.body.providerType === 'business' && !String(value || '').trim()) {
-        throw new Error('Business name is required for business providers.');
+      if (req.body.providerType === 'business' && String(value || '').trim().length < 2) {
+        throw new Error('Business name must be at least 2 characters for business providers.');
       }
       return true;
     }),
@@ -104,8 +104,8 @@ export const registerProviderValidation = [
     .trim()
     .notEmpty()
     .withMessage('Business or service address is required.')
-    .isLength({ min: 3, max: 250 })
-    .withMessage('Address must be between 3 and 250 characters.'),
+    .isLength({ min: 5, max: 250 })
+    .withMessage('Address must be between 5 and 250 characters.'),
 
   body('city')
     .trim()

@@ -58,12 +58,12 @@ function RegisterProvider() {
       email: validateEmail(formValues.email),
       mobile: validateIndianMobile(formValues.mobile),
       businessName:
-        formValues.providerType === 'business' && !formValues.businessName.trim()
-          ? 'Business name is required for business accounts.'
+        formValues.providerType === 'business' && formValues.businessName.trim().length < 2
+          ? 'Business name is required for business accounts (min 2 characters).'
           : '',
       address:
-        formValues.address.trim().length < 3
-          ? 'Service or shop address is required (min 3 characters).'
+        formValues.address.trim().length < 5
+          ? 'Service or shop address is required (min 5 characters).'
           : '',
       city:
         formValues.city.trim().length < 2

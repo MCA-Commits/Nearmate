@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -20,6 +20,7 @@ import { PROVIDER_PAGES } from '../provider/constants/providerConstants.js';
 
 function ProviderRouteShell({ initialPage }) {
   const navigate = useNavigate();
+  const { serviceId } = useParams();
   const { user, logout } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -35,8 +36,9 @@ function ProviderRouteShell({ initialPage }) {
 
   return (
     <ProviderWorkspace
-      key={initialPage}
+      key={`${initialPage}-${serviceId || ''}`}
       initialPage={initialPage}
+      initialServiceId={serviceId || null}
       navbarRightContent={
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-primary-light text-primary">

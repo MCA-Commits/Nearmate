@@ -159,6 +159,9 @@ export async function registerProviderAccount({
     };
   } catch (err) {
     await User.deleteOne({ _id: user._id });
+    if (err?.details && typeof err.details === 'object' && !Array.isArray(err.errors)) {
+      err.errors = Object.entries(err.details).map(([field, message]) => ({ field, message }));
+    }
     throw err;
   }
 }
