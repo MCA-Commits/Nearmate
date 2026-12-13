@@ -57,6 +57,8 @@ const messageSchema = new mongoose.Schema(
 messageSchema.index({ bookingId: 1, createdAt: 1 });
 messageSchema.index({ receiverId: 1, readStatus: 1 });
 
-const Message = mongoose.model('Message', messageSchema);
+const Message =
+  mongoose.models.Module4Message ||
+  mongoose.model('Module4Message', messageSchema, 'messages');
 
 export default Message;

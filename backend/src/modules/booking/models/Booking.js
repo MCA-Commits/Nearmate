@@ -230,6 +230,8 @@ bookingSchema.index({ customerId: 1, createdAt: -1 });
 bookingSchema.index({ providerId: 1, status: 1, createdAt: -1 });
 bookingSchema.index({ bookingType: 1, status: 1, eligibleProviderIds: 1 });
 
-const Booking = mongoose.model('Booking', bookingSchema);
+const Booking =
+  mongoose.models.Module4Booking ||
+  mongoose.model('Module4Booking', bookingSchema, 'module4_bookings');
 
 export default Booking;

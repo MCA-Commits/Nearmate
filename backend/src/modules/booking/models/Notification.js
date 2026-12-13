@@ -59,6 +59,8 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
 
-const Notification = mongoose.model('Notification', notificationSchema);
+const Notification =
+  mongoose.models.Module4Notification ||
+  mongoose.model('Module4Notification', notificationSchema, 'notifications');
 
 export default Notification;
