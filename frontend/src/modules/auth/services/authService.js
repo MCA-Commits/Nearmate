@@ -11,6 +11,14 @@ export async function register(payload) {
 }
 
 /**
+ * Register a new service provider account and linked provider profile.
+ */
+export async function registerProvider(payload) {
+  const response = await apiClient.post('/auth/register-provider', payload);
+  return response.data;
+}
+
+/**
  * Authenticate an existing customer using email or mobile identifier.
  *
  * @param {{ identifier: string, password: string }} payload
@@ -68,6 +76,7 @@ export async function changePassword(payload) {
 
 const authService = {
   register,
+  registerProvider,
   login,
   getMe,
   logout,

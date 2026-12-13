@@ -79,6 +79,66 @@ export const registerValidation = [
   buildConfirmPasswordRule('password'),
 ];
 
+export const registerProviderValidation = [
+  ...registerValidation,
+  body('providerType')
+    .trim()
+    .notEmpty()
+    .withMessage('Provider type is required.')
+    .isIn(['individual', 'business'])
+    .withMessage('Provider type must be individual or business.'),
+
+  body('businessName')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 120 })
+    .withMessage('Business name must not exceed 120 characters.')
+    .custom((value, { req }) => {
+      if (req.body.providerType === 'business' && String(value || '').trim().length < 2) {
+        throw new Error('Business name must be at least 2 characters for business providers.');
+      }
+      return true;
+    }),
+
+  body('address')
+    .trim()
+    .notEmpty()
+    .withMessage('Business or service address is required.')
+    .isLength({ min: 5, max: 250 })
+    .withMessage('Address must be between 5 and 250 characters.'),
+
+  body('city')
+    .trim()
+    .notEmpty()
+    .withMessage('City is required.')
+    .isLength({ min: 2, max: 80 })
+    .withMessage('City must be between 2 and 80 characters.'),
+
+  body('pinCode')
+    .trim()
+    .notEmpty()
+    .withMessage('PIN code is required.')
+    .matches(/^\d{6}$/)
+    .withMessage('PIN code must be a valid 6-digit code.'),
+
+  body('whatsappNumber')
+    .optional({ values: 'falsy' })
+    .customSanitizer((value) => normalizeMobile(value))
+    .matches(INDIAN_MOBILE_REGEX)
+    .withMessage('WhatsApp number must be a valid 10-digit Indian mobile number.'),
+
+  body('businessDescription')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('Business description must not exceed 1000 characters.'),
+
+  body('yearsOfExperience')
+    .optional({ values: 'falsy' })
+    .isInt({ min: 0, max: 80 })
+    .withMessage('Years of experience must be between 0 and 80.'),
+];
+
 export const loginValidation = [
   body('identifier')
     .trim()

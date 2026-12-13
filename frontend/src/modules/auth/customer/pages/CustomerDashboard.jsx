@@ -127,6 +127,7 @@ function CustomerDashboard() {
           <DashboardStats stats={dashboard?.stats} />
 
           <QuickActions
+            onDiscoverServices={() => navigate('/customer/discover')}
             onViewProfile={() => navigate('/customer/profile')}
             onEditProfile={() => navigate('/customer/profile/edit')}
             onManageAddresses={() => navigate('/customer/addresses')}

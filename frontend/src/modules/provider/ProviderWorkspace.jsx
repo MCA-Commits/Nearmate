@@ -47,6 +47,7 @@ const PAGE_METADATA = {
 
 function ProviderWorkspace({
   initialPage = PROVIDER_PAGES.DASHBOARD,
+  initialServiceId = null,
   navbarRightContent = null,
 }) {
   const [activePage, setActivePage] = useState(initialPage);
@@ -70,8 +71,10 @@ function ProviderWorkspace({
   } = useProviderModule();
 
   const handleNavigate = (page, payload = null) => {
-    if (page === PROVIDER_PAGES.EDIT_SERVICE && payload) {
-      setEditingService(payload);
+    if (page === PROVIDER_PAGES.EDIT_SERVICE) {
+      setEditingService(payload || null);
+    } else {
+      setEditingService(null);
     }
     setActivePage(page);
   };
@@ -285,7 +288,7 @@ function ProviderWorkspace({
 
       {activePage === PROVIDER_PAGES.EDIT_SERVICE && (
         <EditService
-          serviceId={editingService?._id}
+          serviceId={editingService?._id || initialServiceId}
           initialService={editingService}
           categories={categories}
           onUpdated={async () => {

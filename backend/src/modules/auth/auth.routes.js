@@ -8,6 +8,7 @@ import {
   login,
   logout,
   register,
+  registerProvider,
   resetPassword,
 } from './auth.controller.js';
 import {
@@ -15,6 +16,7 @@ import {
   forgotPasswordValidation,
   handleValidationErrors,
   loginValidation,
+  registerProviderValidation,
   registerValidation,
   resetPasswordValidation,
 } from './auth.validation.js';
@@ -41,6 +43,14 @@ router.post(
   registerValidation,
   handleValidationErrors,
   register
+);
+
+router.post(
+  '/register-provider',
+  authEndpointLimiter,
+  registerProviderValidation,
+  handleValidationErrors,
+  registerProvider
 );
 
 router.post(

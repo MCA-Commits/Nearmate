@@ -66,12 +66,19 @@ function Login() {
 
     setIsSubmitting(true);
     try {
-      await login({
+      const result = await login({
         identifier: formValues.identifier.trim(),
         password: formValues.password,
       });
-      const destination = location.state?.from?.pathname || '/customer/dashboard';
-      navigate(destination, { replace: true });
+      const userRole = result?.data?.user?.role;
+      const defaultDest =
+        userRole === 'provider' ? '/provider/dashboard' : '/customer/dashboard';
+      const fromPath = location.state?.from?.pathname;
+      const isFromCompatible =
+        fromPath &&
+        ((userRole === 'provider' && fromPath.startsWith('/provider')) ||
+          (userRole === 'customer' && fromPath.startsWith('/customer')));
+      navigate(isFromCompatible ? fromPath : defaultDest, { replace: true });
     } catch (err) {
       setStatus({
         type: 'error',

@@ -5,6 +5,7 @@ import Button from '../../../../components/common/Button.jsx';
  * Quick navigation actions for Customer Dashboard.
  */
 function QuickActions({
+  onDiscoverServices,
   onViewProfile,
   onEditProfile,
   onManageAddresses,
@@ -12,6 +13,16 @@ function QuickActions({
   onAccountSettings,
 }) {
   const actions = [
+    ...(onDiscoverServices
+      ? [
+          {
+            label: 'Discover Services',
+            description: 'Find nearby providers, compare prices, and view map',
+            variant: 'primary',
+            onClick: onDiscoverServices,
+          },
+        ]
+      : []),
     {
       label: 'View Profile',
       description: 'Inspect your personal and contact details',

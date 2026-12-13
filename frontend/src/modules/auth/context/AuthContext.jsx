@@ -75,6 +75,20 @@ export function AuthProvider({ children }) {
     [applyAuthSession]
   );
 
+  const registerProvider = useCallback(
+    async (payload) => {
+      setIsLoading(true);
+      try {
+        const result = await authService.registerProvider(payload);
+        applyAuthSession(result?.data);
+        return result;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [applyAuthSession]
+  );
+
   const fetchCurrentUser = useCallback(async () => {
     if (!accessToken) {
       return null;
@@ -113,11 +127,22 @@ export function AuthProvider({ children }) {
       isLoading,
       login,
       register,
+      registerProvider,
       logout,
       fetchCurrentUser,
       clearAuth,
     }),
-    [user, accessToken, isLoading, login, register, logout, fetchCurrentUser, clearAuth]
+    [
+      user,
+      accessToken,
+      isLoading,
+      login,
+      register,
+      registerProvider,
+      logout,
+      fetchCurrentUser,
+      clearAuth,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
