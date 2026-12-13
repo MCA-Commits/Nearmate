@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Loader from '../../../components/common/Loader.jsx';
 import Card from '../../../components/common/Card.jsx';
+import Button from '../../../components/common/Button.jsx';
 import AdminLayout from '../components/AdminLayout.jsx';
 import StatCard from '../components/StatCard.jsx';
 import SimpleBarList from '../components/SimpleBarList.jsx';
@@ -10,19 +11,59 @@ function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  const loadStats = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    try {
+      const response = await adminApi
+      .stats()
+      setStats(response.data);
+      setError('');
+      setLastUpdated(new Date());
+    } catch (err) {
+      setError(
+        err.code === 'ERR_NETWORK'
+          ? 'Cannot reach the API server. Make sure the backend is running on port 5000.'
+          : err.response?.data?.message || 'Unable to load dashboard stats.'
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
-    adminApi
-      .stats()
-      .then((response) => setStats(response.data))
-      .catch((err) => setError(err.response?.data?.message || 'Unable to load dashboard stats.'))
-      .finally(() => setLoading(false));
-  }, []);
+    loadStats();
+    const intervalId = window.setInterval(() => loadStats(), 15000);
+    return () => window.clearInterval(intervalId);
+  }, [loadStats]);
+
+  useEffect(() => {
+    const refreshOnFocus = () => {
+      if (document.visibilityState === 'visible') loadStats();
+    };
+    document.addEventListener('visibilitychange', refreshOnFocus);
+    return () => document.removeEventListener('visibilitychange', refreshOnFocus);
+  }, [loadStats]);
+
+  const refreshLabel = lastUpdated
+    ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`
+    : 'Not updated';
 
   return (
     <AdminLayout
       pageTitle="Admin Dashboard"
       pageSubtitle="Platform overview for users, providers, bookings, and verification."
+      pageActions={
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline text-xs text-text-secondary">{refreshLabel}</span>
+          <Button size="sm" variant="outline" loading={refreshing} onClick={() => loadStats(true)}>
+            Refresh
+          </Button>
+        </div>
+      }
     >
       {loading && (
         <div className="py-16 flex justify-center">

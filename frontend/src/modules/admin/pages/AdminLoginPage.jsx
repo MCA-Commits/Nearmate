@@ -25,7 +25,11 @@ function AdminLoginPage() {
       await login(email, password);
       navigate('/admin', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to sign in.');
+      setError(
+        err.code === 'ERR_NETWORK'
+          ? 'Cannot reach the API server. Make sure the backend is running on port 5000.'
+          : err.response?.data?.message || 'Unable to sign in.'
+      );
     } finally {
       setSubmitting(false);
     }
