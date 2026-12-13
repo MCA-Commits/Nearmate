@@ -20,16 +20,24 @@ const { createProviderModule } = require('./modules/provider/index.js');
 
 const app = express();
 
+// Trust first reverse proxy (Render / Vercel / Nginx) so rate limiting reads client IP safely
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
-// Restricted CORS for configured frontend origin
+// Restricted CORS for configured frontend origin(s)
 app.use(
   cors({
     origin(origin, callback) {
       const { CLIENT_URL } = getEnv();
+      const allowedOrigins = String(CLIENT_URL || '')
+        .split(',')
+        .map((item) => item.trim().replace(/\/+$/, ''))
+        .filter(Boolean);
+      const normalizedOrigin = origin ? origin.replace(/\/+$/, '') : '';
       // Allow same-origin / non-browser requests (no Origin header) or configured CLIENT_URL
-      if (!origin || origin === CLIENT_URL) {
+      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
       const corsError = new Error('Origin not allowed by CORS policy.');

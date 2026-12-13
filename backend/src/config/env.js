@@ -9,7 +9,6 @@ const envFilePath = path.resolve(__dirname, '../../.env');
 dotenv.config({ path: envFilePath });
 
 const REQUIRED_ENV_VARS = [
-  'PORT',
   'NODE_ENV',
   'MONGODB_URI',
   'DB_NAME',
@@ -20,6 +19,11 @@ const REQUIRED_ENV_VARS = [
   'JWT_REFRESH_EXPIRES_IN',
   'BCRYPT_SALT_ROUNDS',
 ];
+
+function stripEnvQuotes(value) {
+  if (typeof value !== 'string') return '';
+  return value.trim().replace(/^['"]|['"]$/g, '').trim();
+}
 
 /**
  * Validates required environment variables at startup without exposing secret values.
@@ -33,16 +37,22 @@ export function validateEnv() {
 
   if (missing.length > 0) {
     throw new Error(
-      `Missing required environment variable(s): ${missing.join(', ')}. Check backend/.env.`
+      `Missing required environment variable(s): ${missing.join(', ')}. Check backend/.env or host environment settings.`
     );
   }
 
-  const parsedPort = Number(process.env.PORT);
-  if (!Number.isInteger(parsedPort) || parsedPort <= 0 || parsedPort > 65535) {
-    throw new Error('Invalid environment variable: PORT must be a valid TCP port (1-65535).');
+  const rawPort = stripEnvQuotes(process.env.PORT);
+  if (rawPort) {
+    const parsedPort = Number(rawPort);
+    if (!Number.isInteger(parsedPort) || parsedPort <= 0 || parsedPort > 65535) {
+      throw new Error(
+        `Invalid environment variable: PORT must be a valid TCP port (1-65535), received "${rawPort}". Use digits only (e.g. 5000).`
+      );
+    }
   }
 
-  const parsedSaltRounds = Number(process.env.BCRYPT_SALT_ROUNDS);
+  const rawSalt = stripEnvQuotes(process.env.BCRYPT_SALT_ROUNDS);
+  const parsedSaltRounds = Number(rawSalt);
   if (!Number.isInteger(parsedSaltRounds) || parsedSaltRounds < 10 || parsedSaltRounds > 15) {
     throw new Error(
       'Invalid environment variable: BCRYPT_SALT_ROUNDS must be an integer between 10 and 15.'
@@ -56,18 +66,23 @@ export function validateEnv() {
  * Returns normalized environment configuration.
  */
 export function getEnv() {
+  const rawPort = stripEnvQuotes(process.env.PORT);
+  const parsedPort = rawPort ? Number(rawPort) : 5000;
+  const rawSalt = stripEnvQuotes(process.env.BCRYPT_SALT_ROUNDS);
+  const parsedSalt = rawSalt ? Number(rawSalt) : 12;
+
   return {
-    PORT: Number(process.env.PORT) || 5000,
+    PORT: Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 5000,
     NODE_ENV: (process.env.NODE_ENV || 'development').trim(),
     MONGODB_URI: (process.env.MONGODB_URI || '').trim(),
     DB_NAME: (process.env.DB_NAME || '').trim(),
-    CLIENT_URL: (process.env.CLIENT_URL || '').trim(),
+    CLIENT_URL: stripEnvQuotes(process.env.CLIENT_URL).replace(/\/+$/, ''),
     JWT_ACCESS_SECRET: (process.env.JWT_ACCESS_SECRET || '').trim(),
     JWT_REFRESH_SECRET: (process.env.JWT_REFRESH_SECRET || '').trim(),
     JWT_ACCESS_EXPIRES_IN: (process.env.JWT_ACCESS_EXPIRES_IN || '15m').trim(),
     JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d').trim(),
-    BCRYPT_SALT_ROUNDS: Number(process.env.BCRYPT_SALT_ROUNDS) || 12,
-    FRONTEND_URL: (process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').trim(),
+    BCRYPT_SALT_ROUNDS: Number.isInteger(parsedSalt) ? parsedSalt : 12,
+    FRONTEND_URL: stripEnvQuotes(process.env.FRONTEND_URL || process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, ''),
     PASSWORD_RESET_EXPIRES_MINUTES: Number(process.env.PASSWORD_RESET_EXPIRES_MINUTES) || 15,
     SMTP_HOST: (process.env.SMTP_HOST || '').trim(),
     SMTP_PORT: Number(process.env.SMTP_PORT) || 587,
