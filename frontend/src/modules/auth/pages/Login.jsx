@@ -98,25 +98,17 @@ function Login() {
   return (
     <AuthLayout
       title="Welcome Back!"
-      subtitle="Sign in to discover nearby services."
+      subtitle="Sign in to access your NearMate account."
       footer={
-        <div className="space-y-1">
-          <p>
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
-              Create an Account
-            </Link>
-          </p>
-          <p className="text-xs">
-            Platform administrator?{' '}
-            <Link to="/admin/login" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
-              Admin Sign In
-            </Link>
-          </p>
-        </div>
+        <p>
+          Don&apos;t have an account?{' '}
+          <Link to="/register" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+            Create an Account
+          </Link>
+        </p>
       }
     >
-      <AuthFormHeader badge="Customer Sign In" status={status} />
+      <AuthFormHeader badge="Account Sign In" status={status} />
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <Input

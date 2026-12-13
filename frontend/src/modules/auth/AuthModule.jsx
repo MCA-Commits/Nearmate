@@ -23,7 +23,6 @@ import {
   AdminCategoriesPage,
   AdminComplaintsPage,
   AdminDashboardPage,
-  AdminLoginPage,
   AdminProvidersPage,
   AdminReportsPage,
   AdminUsersPage,
@@ -216,11 +215,10 @@ function AuthModule() {
         />
 
         {/* Admin routes (Module 5) */}
-        <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route
           path="/admin"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminDashboardPage />
             </ProtectedRoute>
           }
@@ -228,7 +226,7 @@ function AuthModule() {
         <Route
           path="/admin/users"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminUsersPage />
             </ProtectedRoute>
           }
@@ -236,7 +234,7 @@ function AuthModule() {
         <Route
           path="/admin/providers"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminProvidersPage />
             </ProtectedRoute>
           }
@@ -244,7 +242,7 @@ function AuthModule() {
         <Route
           path="/admin/categories"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminCategoriesPage />
             </ProtectedRoute>
           }
@@ -252,7 +250,7 @@ function AuthModule() {
         <Route
           path="/admin/bookings"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminBookingsPage />
             </ProtectedRoute>
           }
@@ -260,7 +258,7 @@ function AuthModule() {
         <Route
           path="/admin/complaints"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminComplaintsPage />
             </ProtectedRoute>
           }
@@ -268,7 +266,7 @@ function AuthModule() {
         <Route
           path="/admin/reports"
           element={
-            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+            <ProtectedRoute allowedRoles={['admin']}>
               <AdminReportsPage />
             </ProtectedRoute>
           }

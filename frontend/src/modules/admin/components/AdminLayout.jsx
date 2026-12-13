@@ -38,7 +38,7 @@ function AdminLayout({ pageTitle, pageSubtitle, pageActions, children }) {
     setIsLoggingOut(true);
     try {
       await logout();
-      navigate('/admin/login', { replace: true });
+      navigate('/login', { replace: true });
     } finally {
       setIsLoggingOut(false);
     }

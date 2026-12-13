@@ -1,4 +1,3 @@
-export { default as AdminLoginPage } from './pages/AdminLoginPage.jsx';
 export { default as AdminDashboardPage } from './pages/AdminDashboardPage.jsx';
 export { default as AdminUsersPage } from './pages/AdminUsersPage.jsx';
 export { default as AdminProvidersPage } from './pages/AdminProvidersPage.jsx';

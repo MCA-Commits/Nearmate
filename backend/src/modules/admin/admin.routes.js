@@ -1,25 +1,9 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import authMiddleware, { requireRole } from '../../middleware/authMiddleware.js';
 import adminController from './admin.controller.js';
 
-const adminLoginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 25,
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (_req, res) =>
-    res.status(429).json({
-      success: false,
-      message: 'Too many authentication attempts. Please try again later.',
-      errors: [],
-    }),
-});
-
 export function createAdminRouter(controller = adminController) {
   const router = Router();
-
-  router.post('/auth/login', adminLoginLimiter, controller.login);
 
   router.use(authMiddleware, requireRole('admin'));
 
