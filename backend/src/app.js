@@ -30,12 +30,16 @@ app.use(
   })
 );
 
-// Restricted CORS for configured frontend origin
+// Restricted CORS for configured frontend origin (allows localhost dev ports in development)
 app.use(
   cors({
     origin(origin, callback) {
-      const { CLIENT_URL } = getEnv();
-      if (!origin || origin === CLIENT_URL) {
+      const { CLIENT_URL, NODE_ENV } = getEnv();
+      const isLocalDevOrigin =
+        NODE_ENV !== 'production' &&
+        origin &&
+        /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+      if (!origin || origin === CLIENT_URL || isLocalDevOrigin) {
         return callback(null, true);
       }
       const corsError = new Error('Origin not allowed by CORS policy.');
