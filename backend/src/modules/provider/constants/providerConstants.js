@@ -54,6 +54,7 @@ const VERIFICATION_STATUSES = Object.freeze({
   PENDING: 'pending',
   APPROVED: 'approved',
   REJECTED: 'rejected',
+  SUSPENDED: 'suspended',
 });
 
 const VERIFICATION_STATUS_VALUES = Object.freeze(Object.values(VERIFICATION_STATUSES));

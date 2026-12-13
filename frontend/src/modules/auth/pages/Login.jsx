@@ -72,11 +72,16 @@ function Login() {
       });
       const userRole = result?.data?.user?.role;
       const defaultDest =
-        userRole === 'provider' ? '/provider/dashboard' : '/customer/dashboard';
+        userRole === 'admin'
+          ? '/admin'
+          : userRole === 'provider'
+            ? '/provider/dashboard'
+            : '/customer/dashboard';
       const fromPath = location.state?.from?.pathname;
       const isFromCompatible =
         fromPath &&
-        ((userRole === 'provider' && fromPath.startsWith('/provider')) ||
+        ((userRole === 'admin' && fromPath.startsWith('/admin')) ||
+          (userRole === 'provider' && fromPath.startsWith('/provider')) ||
           (userRole === 'customer' && fromPath.startsWith('/customer')));
       navigate(isFromCompatible ? fromPath : defaultDest, { replace: true });
     } catch (err) {
@@ -93,7 +98,7 @@ function Login() {
   return (
     <AuthLayout
       title="Welcome Back!"
-      subtitle="Sign in to discover nearby services."
+      subtitle="Sign in to access your NearMate account."
       footer={
         <p>
           Don&apos;t have an account?{' '}
@@ -103,7 +108,7 @@ function Login() {
         </p>
       }
     >
-      <AuthFormHeader badge="Customer Sign In" status={status} />
+      <AuthFormHeader badge="Account Sign In" status={status} />
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <Input

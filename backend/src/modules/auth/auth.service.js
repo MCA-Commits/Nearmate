@@ -178,7 +178,7 @@ export async function loginCustomer({ identifier, password }) {
     : { mobile: normalizeMobile(rawIdentifier) };
 
   const user = await User.findOne(query).select('+password');
-  if (!user) {
+  if (!user || typeof user.password !== 'string' || !user.password) {
     throw createHttpError(401, AUTH_MESSAGES.INVALID_CREDENTIALS);
   }
 

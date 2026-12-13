@@ -90,6 +90,8 @@ export function getEnv() {
     MODULE_1_API_URL: (process.env.MODULE_1_API_URL || '').trim(),
     MODULE_2_API_URL: (process.env.MODULE_2_API_URL || '').trim(),
     MODULE_3_API_URL: (process.env.MODULE_3_API_URL || '').trim(),
+    ADMIN_EMAIL: (process.env.ADMIN_EMAIL || 'admin@nearmate.app').trim().toLowerCase(),
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'Admin@123',
   };
 }
 

@@ -1,3 +1,4 @@
+/* global atob */
 import {
   createContext,
   useCallback,
@@ -13,6 +14,21 @@ import {
 import authService from '../services/authService.js';
 
 const AuthContext = createContext(null);
+
+function isJwtExpired(token) {
+  if (!token || typeof token !== 'string') return true;
+  try {
+    const payloadPart = token.split('.')[1];
+    if (!payloadPart) return true;
+    const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+    const json = atob(base64);
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed.exp !== 'number') return false;
+    return parsed.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Centralized in-memory Authentication Context for NearMate (Module 1).
@@ -110,9 +126,11 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     setIsLoading(true);
     try {
-      if (accessToken) {
+      if (accessToken && !isJwtExpired(accessToken)) {
         await authService.logout();
       }
+    } catch {
+      // Ignore expired/unauthorized errors during logout so local session clears cleanly
     } finally {
       clearAuth();
       setIsLoading(false);

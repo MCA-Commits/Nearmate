@@ -1,6 +1,6 @@
 # NearMate
 
-**Discover Nearby. Connect Instantly.**
+**Discover Nearby. Connect Instantly.*
 
 **NearMate** is a centralized, location-based local service discovery and booking platform that connects customers with nearby service providers such as bike mechanics, plumbers, electricians, carpenters, painters, AC technicians, and other essential service professionals.
 

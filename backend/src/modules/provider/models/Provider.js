@@ -113,6 +113,7 @@ function createProviderModel(mongooseInstance) {
       caption: { type: String, trim: true, maxlength: 200, default: '' },
       mimeType: { type: String, trim: true, default: '' },
       size: { type: Number, min: 0, default: 0 },
+      verified: { type: Boolean, default: false },
       uploadedAt: { type: Date, default: Date.now },
     },
     { _id: false }
@@ -127,6 +128,7 @@ function createProviderModel(mongooseInstance) {
       publicId: { type: String, trim: true, default: '' },
       mimeType: { type: String, trim: true, default: '' },
       size: { type: Number, min: 0, default: 0 },
+      verified: { type: Boolean, default: false },
       uploadedAt: { type: Date, default: Date.now },
     },
     { _id: false }
