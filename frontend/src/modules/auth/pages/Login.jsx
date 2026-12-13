@@ -72,11 +72,16 @@ function Login() {
       });
       const userRole = result?.data?.user?.role;
       const defaultDest =
-        userRole === 'provider' ? '/provider/dashboard' : '/customer/dashboard';
+        userRole === 'admin'
+          ? '/admin'
+          : userRole === 'provider'
+            ? '/provider/dashboard'
+            : '/customer/dashboard';
       const fromPath = location.state?.from?.pathname;
       const isFromCompatible =
         fromPath &&
-        ((userRole === 'provider' && fromPath.startsWith('/provider')) ||
+        ((userRole === 'admin' && fromPath.startsWith('/admin')) ||
+          (userRole === 'provider' && fromPath.startsWith('/provider')) ||
           (userRole === 'customer' && fromPath.startsWith('/customer')));
       navigate(isFromCompatible ? fromPath : defaultDest, { replace: true });
     } catch (err) {

@@ -78,6 +78,8 @@ export function getEnv() {
     CLOUDINARY_CLOUD_NAME: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
     CLOUDINARY_API_KEY: (process.env.CLOUDINARY_API_KEY || '').trim(),
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || '',
+    ADMIN_EMAIL: (process.env.ADMIN_EMAIL || 'admin@nearmate.app').trim().toLowerCase(),
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || 'Admin@123',
   };
 }
 

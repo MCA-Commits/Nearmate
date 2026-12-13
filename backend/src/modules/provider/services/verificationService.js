@@ -70,6 +70,12 @@ function createVerificationService({ ProviderModel } = {}) {
           'Previous submission was rejected. Please use the resubmission endpoint to submit updated documents.'
         );
       }
+      if (currentStatus === VERIFICATION_STATUSES.SUSPENDED) {
+        throw new ModuleError(
+          403,
+          'Your provider account has been suspended by NearMate Admin.'
+        );
+      }
 
       const { valid, errors, data } = validateVerificationPayload(payload, {
         providerType: provider.providerType,

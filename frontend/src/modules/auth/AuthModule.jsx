@@ -18,6 +18,16 @@ import CustomerBookings from './customer/pages/CustomerBookings.jsx';
 import ProviderWorkspace from '../provider/ProviderWorkspace.jsx';
 import { PROVIDER_PAGES } from '../provider/constants/providerConstants.js';
 import { ServiceDiscovery } from '../discovery';
+import {
+  AdminBookingsPage,
+  AdminCategoriesPage,
+  AdminComplaintsPage,
+  AdminDashboardPage,
+  AdminLoginPage,
+  AdminProvidersPage,
+  AdminReportsPage,
+  AdminUsersPage,
+} from '../admin';
 
 function ProviderRouteShell({ initialPage }) {
   const navigate = useNavigate();
@@ -201,6 +211,65 @@ function AuthModule() {
           element={
             <ProtectedRoute allowedRoles={['provider']}>
               <ProviderRouteShell initialPage={PROVIDER_PAGES.VERIFICATION} />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin routes (Module 5) */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminUsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/providers"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminProvidersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/categories"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminCategoriesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bookings"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/complaints"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminComplaintsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute allowedRoles={['admin']} redirectTo="/admin/login">
+              <AdminReportsPage />
             </ProtectedRoute>
           }
         />
