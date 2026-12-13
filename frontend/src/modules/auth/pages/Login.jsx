@@ -100,12 +100,20 @@ function Login() {
       title="Welcome Back!"
       subtitle="Sign in to discover nearby services."
       footer={
-        <p>
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
-            Create an Account
-          </Link>
-        </p>
+        <div className="space-y-1">
+          <p>
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+              Create an Account
+            </Link>
+          </p>
+          <p className="text-xs">
+            Platform administrator?{' '}
+            <Link to="/admin/login" className="font-semibold text-primary hover:underline nm-focus-ring rounded">
+              Admin Sign In
+            </Link>
+          </p>
+        </div>
       }
     >
       <AuthFormHeader badge="Customer Sign In" status={status} />
