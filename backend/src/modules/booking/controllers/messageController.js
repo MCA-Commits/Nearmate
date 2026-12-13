@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Message from '../models/Message.js';
-import { AppError, sendSuccess } from '../../../utils/apiResponse.js';
+import { AppError, sendSuccess } from '../utils/bookingResponse.js';
 import { emitToBooking, emitToUser } from '../../../utils/socket.js';
 import { createNotification } from '../services/notificationService.js';
 

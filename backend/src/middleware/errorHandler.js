@@ -1,5 +1,5 @@
 import multer from 'multer';
-import { sendError } from '../utils/apiResponse.js';
+import { sendError } from '../modules/booking/utils/bookingResponse.js';
 
 export function notFoundHandler(req, res) {
   return sendError(res, {

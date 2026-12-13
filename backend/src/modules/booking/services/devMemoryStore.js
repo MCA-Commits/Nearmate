@@ -7,7 +7,7 @@ import {
   validateReschedulePayload,
   validateStatusTransition,
 } from '../validators/bookingValidator.js';
-import { AppError } from '../../../utils/apiResponse.js';
+import { AppError } from '../utils/bookingResponse.js';
 
 const now = Date.now();
 

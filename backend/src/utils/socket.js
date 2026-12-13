@@ -1,12 +1,13 @@
 import { Server } from 'socket.io';
-import env from '../config/env.js';
+import { getEnv } from '../config/env.js';
 
 let ioInstance = null;
 
 export function initSocket(httpServer, registerHandlers) {
+  const { CLIENT_URL } = getEnv();
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: env.clientUrl,
+      origin: CLIENT_URL,
       methods: ['GET', 'POST', 'PATCH', 'DELETE'],
       credentials: true,
     },

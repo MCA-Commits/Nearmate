@@ -1,5 +1,5 @@
 import { BOOKING_STATUSES, BOOKING_TYPES } from '../models/Booking.js';
-import { AppError } from '../../../utils/apiResponse.js';
+import { AppError } from '../utils/bookingResponse.js';
 
 export const ALLOWED_PROVIDER_TRANSITIONS = {
   Pending: ['Accepted', 'Rejected'],

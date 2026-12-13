@@ -1,5 +1,5 @@
 import multer from 'multer';
-import { AppError } from '../utils/apiResponse.js';
+import { AppError } from '../modules/booking/utils/bookingResponse.js';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',

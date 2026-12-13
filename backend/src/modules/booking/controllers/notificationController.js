@@ -1,5 +1,5 @@
 import Notification from '../models/Notification.js';
-import { AppError, sendSuccess } from '../../../utils/apiResponse.js';
+import { AppError, sendSuccess } from '../utils/bookingResponse.js';
 
 export async function getNotifications(req, res, next) {
   try {

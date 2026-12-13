@@ -1,5 +1,5 @@
-import { isDbConnected } from '../config/db.js';
-import { sendSuccess } from '../utils/apiResponse.js';
+import mongoose from 'mongoose';
+import { sendSuccess } from '../modules/booking/utils/bookingResponse.js';
 
 /**
  * Wraps a devMemoryStore handler so it only runs when MongoDB is disconnected.
@@ -7,7 +7,7 @@ import { sendSuccess } from '../utils/apiResponse.js';
  */
 export function withDevFallback(handler) {
   return (req, res, next) => {
-    if (isDbConnected()) {
+    if (mongoose.connection.readyState === 1) {
       return next();
     }
     try {

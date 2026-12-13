@@ -1,15 +1,16 @@
 import { v2 as cloudinary } from 'cloudinary';
-import env from './env.js';
+import { getEnv } from './env.js';
 
+const env = getEnv();
 const isConfigured = Boolean(
-  env.cloudinary.cloudName && env.cloudinary.apiKey && env.cloudinary.apiSecret
+  env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET
 );
 
 if (isConfigured) {
   cloudinary.config({
-    cloud_name: env.cloudinary.cloudName,
-    api_key: env.cloudinary.apiKey,
-    api_secret: env.cloudinary.apiSecret,
+    cloud_name: env.CLOUDINARY_CLOUD_NAME,
+    api_key: env.CLOUDINARY_API_KEY,
+    api_secret: env.CLOUDINARY_API_SECRET,
   });
 }
 

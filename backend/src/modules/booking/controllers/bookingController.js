@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
-import { AppError, sendSuccess } from '../../../utils/apiResponse.js';
+import { AppError, sendSuccess } from '../utils/bookingResponse.js';
 import { generateBookingId } from '../../../utils/generateBookingId.js';
 import { emitToBooking, emitToUser } from '../../../utils/socket.js';
 import { isCloudinaryConfigured, uploadImageBuffer } from '../../../config/cloudinary.js';

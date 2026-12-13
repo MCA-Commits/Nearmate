@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Review from '../models/Review.js';
-import { AppError, sendSuccess } from '../../../utils/apiResponse.js';
+import { AppError, sendSuccess } from '../utils/bookingResponse.js';
 import { syncProviderRatingToModule2 } from '../services/integrationService.js';
 
 export async function createReview(req, res, next) {

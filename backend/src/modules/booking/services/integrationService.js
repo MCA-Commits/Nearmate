@@ -1,4 +1,4 @@
-import env from '../../../config/env.js';
+import { getEnv } from '../../../config/env.js';
 
 /**
  * Integration Service for Module 4.
@@ -114,11 +114,12 @@ const DEV_PROVIDERS_CATALOG = [
 ];
 
 export async function getServicesAndProviders() {
-  if (env.module2ApiUrl) {
+  const { MODULE_2_API_URL } = getEnv();
+  if (MODULE_2_API_URL) {
     try {
       const [srvRes, provRes] = await Promise.all([
-        fetch(`${env.module2ApiUrl}/api/services`),
-        fetch(`${env.module2ApiUrl}/api/providers`),
+        fetch(`${MODULE_2_API_URL}/api/services`),
+        fetch(`${MODULE_2_API_URL}/api/providers`),
       ]);
       if (srvRes.ok && provRes.ok) {
         const srvJson = await srvRes.json();
@@ -145,7 +146,8 @@ export async function getServicesAndProviders() {
  * Queries Module 3 Discovery API for eligible nearby providers for Emergency Broadcast.
  */
 export async function findEligibleNearbyProviders({ serviceCategory, coordinates, radiusKm = 10 }) {
-  if (env.module3ApiUrl) {
+  const { MODULE_3_API_URL } = getEnv();
+  if (MODULE_3_API_URL) {
     try {
       const params = new URLSearchParams({
         category: serviceCategory || '',
@@ -154,7 +156,7 @@ export async function findEligibleNearbyProviders({ serviceCategory, coordinates
         radius: String(radiusKm),
         availability: 'Available now',
       });
-      const res = await fetch(`${env.module3ApiUrl}/api/discovery/nearby?${params.toString()}`);
+      const res = await fetch(`${MODULE_3_API_URL}/api/discovery/nearby?${params.toString()}`);
       if (res.ok) {
         const json = await res.json();
         return json.data || json;
@@ -178,12 +180,13 @@ export async function findEligibleNearbyProviders({ serviceCategory, coordinates
  * Syncs recalculated average provider rating back to Module 2.
  */
 export async function syncProviderRatingToModule2({ providerId, averageRating, totalReviews }) {
-  if (!env.module2ApiUrl) {
+  const { MODULE_2_API_URL } = getEnv();
+  if (!MODULE_2_API_URL) {
     return { synced: false, mode: 'dev-adapter', providerId, averageRating, totalReviews };
   }
 
   try {
-    const res = await fetch(`${env.module2ApiUrl}/api/providers/${providerId}/rating`, {
+    const res = await fetch(`${MODULE_2_API_URL}/api/providers/${providerId}/rating`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ averageRating, totalReviews }),

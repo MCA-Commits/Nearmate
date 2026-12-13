@@ -1,5 +1,5 @@
 import { isDbConnected } from '../config/db.js';
-import { AppError } from '../utils/apiResponse.js';
+import { AppError } from '../modules/booking/utils/bookingResponse.js';
 
 /**
  * Fails fast with 503 if MongoDB is not connected, avoiding 10s Mongoose buffering timeouts.
